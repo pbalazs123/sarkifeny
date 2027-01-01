@@ -28,7 +28,7 @@ button:disabled{opacity:.45}
 #verdict[data-l="3"],#verdict[data-l="2"]{background:var(--go);color:#062015}
 #verdict[data-l="3"] .dim,#verdict[data-l="2"] .dim{color:#0c3b28}
 #places{padding-block:calc(12px + env(safe-area-inset-top)) 12px}
-#wx{padding:16px 18px}#wnow{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}#wt{font-size:34px;line-height:1.1;letter-spacing:-.02em}#ws{font-size:19px}#wd{margin-top:4px}
+#wx{padding:12px 18px;display:flex;gap:12px;align-items:center}#wi{flex:none;width:60px;height:60px}#wi svg{display:block;width:100%;height:100%}#wt{font-size:38px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}#ws{font-size:19px;color:var(--dim)}
 #why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:4px}
 #why b{display:block;font-size:19px;line-height:1.2}
 #nights{display:grid;gap:22px}
@@ -42,7 +42,7 @@ details p{padding:8px 0;color:var(--dim)}
 </style></head><body><main>
 <div class="row" id="places"><button id="here" aria-pressed="false">Saját helyem</button><button id="bergen" aria-pressed="true">Bergen</button></div>
 <section id="verdict" aria-live="polite"><h1 id="big">Betöltés…</h1><p id="sub"></p><p class="dim" id="upd" style="margin-top:10px"></p></section>
-<section class="band" id="wx"><p id="wnow"><b id="wt">–</b><span id="ws"></span></p><p class="dim" id="wd"></p></section>
+<section class="band" id="wx"><span id="wi" role="img"></span><b id="wt">–</b><span id="ws"></span></section>
 <div id="camera"><div id="cam"><div id="none">A kamera képe még töltődik…</div><img id="img" referrerpolicy="no-referrer" alt="Kamerakép Bergenből" hidden><p id="age" hidden></p></div>
 <div class="row" id="tabs"><button data-c="eszak" aria-pressed="true">Észak</button><button data-c="eszakkelet" aria-pressed="false">Északkelet</button><button data-c="vagen" aria-pressed="false">Kikötő</button></div></div>
 <section><h2>Miért?</h2><div id="why"></div></section>
@@ -101,14 +101,27 @@ function sky(c='',pct){c=c.replace(/_.*/,'');if(c.includes('thunder'))return'Ziv
   const w=c.includes('sleet')?(show?'havaseső-zápor':'havas eső'):c.includes('snow')?(show?'hózápor':'havazás'):c.includes('rain')?(show?'zápor':'eső'):'';
   return w?(q+w).replace(/^./,x=>x.toUpperCase()):c==='fog'?'Köd':cloudy(pct)+' ég'}
 const deg=t=>{const r=Math.round(t);return(r<0?'−'+-r:r)+' °C'};
-function sunNext(){const r=[];let a=Sarki.sunAlt(Date.now(),P)>-.83;for(let t=Date.now(),e=t+24*H;t<e;t+=12e4){const b=Sarki.sunAlt(t,P)>-.83;if(b!==a)r.push((b?'Napkelte: ':'Napnyugta: ')+hm(t));a=b}return r}
-function weather(){const w=S.wx,nx=S.next;if(!w||w.temp==null){$('wt').textContent='–';$('ws').textContent='Nincs időjárási adat';$('wd').textContent='';return}
-  const v=(w.w||0)*3.6,f=w.temp<=10&&v>4.8?13.12+.6215*w.temp-11.37*v**.16+.3965*w.temp*v**.16:null,ts=nx.map(x=>x.temp).filter(x=>x!=null);
-  const wet=nx.find(x=>x.mm>=.1),b=[];
-  if(f!=null&&Math.round(f)<Math.round(w.temp))b.push('Hőérzet: '+deg(f));b.push('Felhőzet: '+Math.round(w.c)+'%','Szél: '+Math.round(v)+' km/h');
-  if(ts.length>1)b.push(`Következő 12 óra: ${deg(Math.min(...ts))} és ${deg(Math.max(...ts))} között`);
-  b.push(wet?(wet.t<=Date.now()?'Csapadék: most':'Csapadék kezdete: '+hm(wet.t)):'Nem várható csapadék');
-  $('wt').textContent=deg(w.temp);$('ws').textContent=[P.name,sky(w.sym,w.c)].filter(Boolean).join(' · ');$('wd').textContent=[...b,...sunNext()].join(' · ')}
+// Icon: sun or moon, one to two clouds by cover, then what falls from them.
+function icon(c='',pct,day){c=c.replace(/_.*/,'');
+  const wet=/rain|sleet|snow/.test(c),fog=c==='fog',th=c.includes('thunder'),lv=wet||th?(c.includes('showers')?2:3):fog?3:pct<25?0:pct<60?1:pct<85?2:3;
+  const cloud=(x,y,k,f)=>`<path transform="translate(${x} ${y}) scale(${k})" fill="${f}" d="M12 30a9 9 0 0 1 1-18 13 13 0 0 1 25-1 9.5 9.5 0 0 1 1 19z"/>`;
+  const orb=(x,y,r)=>day?`<g stroke="#ffd35c" stroke-width="3" stroke-linecap="round">${[...Array(8)].map((_,i)=>{const a=i*Math.PI/4,q=(d)=>`${(x+Math.cos(a)*d).toFixed(1)}`,w=(d)=>`${(y+Math.sin(a)*d).toFixed(1)}`;return`<path d="M${q(r+4)} ${w(r+4)}L${q(r+8)} ${w(r+8)}"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd35c"/>`
+    :`<path fill="#ffe9a8" d="M${x+r*.35} ${y-r}a${r} ${r} 0 1 0 ${r*.75} ${r*1.45}a${r*.95} ${r*.95} 0 0 1 ${-r*.75} ${-r*1.45}z"/>`;
+  const up=wet||fog||th?-8:0;let g='';
+  if(lv===0)g=orb(32,32,15);
+  else if(lv===1)g=orb(27,26,14)+cloud(24,28,.72,'#dfe9ee');
+  else if(lv===2)g=orb(21,21+up/2,11)+cloud(10,20+up,.98,'#dfe9ee');
+  else g=cloud(22,10+up/2,.8,'#7f97a3')+cloud(6,20+up,.98,'#dfe9ee');
+  const drop=x=>`<path d="M${x} 47l-3 9" stroke="#62b8ff" stroke-width="3.5" stroke-linecap="round"/>`,flake=x=>`<g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M${x-4} 52h8M${x-2} 48.5l4 7M${x+2} 48.5l-4 7"/></g>`;
+  const xs=c.startsWith('light')?[24,40]:c.startsWith('heavy')?[16,26,36,46]:[20,32,44];
+  if(th)g+='<path fill="#ffd35c" d="M34 40l-9 12h6l-3 10 11-14h-7l4-8z"/>'+(wet?drop(18)+drop(47):'');
+  else if(c.includes('sleet'))g+=xs.map((x,i)=>i%2?flake(x):drop(x)).join('');
+  else if(c.includes('snow'))g+=xs.map(flake).join('');
+  else if(wet)g+=xs.map(drop).join('');
+  else if(fog)g+='<path d="M12 49h40M18 56h28" stroke="#a9bcc4" stroke-width="3.5" stroke-linecap="round"/>';
+  return`<svg viewBox="0 0 64 64" aria-hidden="true">${g}</svg>`}
+function weather(){const w=S.wx,ok=w&&w.temp!=null;$('wt').textContent=ok?deg(w.temp):'–';$('ws').textContent=ok?P.name:'Nincs időjárási adat';
+  $('wi').hidden=!ok;if(ok){$('wi').setAttribute('aria-label',sky(w.sym,w.c));$('wi').innerHTML=icon(w.sym,w.c,Sarki.sunAlt(Date.now(),P)>-.83)}}
 function nights(){const g={};for(const h of S.hours)if(h.d)(g[day(h.t-12*H)]??=[]).push(h);return Object.entries(g).slice(0,3)}
 function best(hs){let b=hs[0];for(const h of hs)if(h.s>b.s)b=h;
   let i=hs.indexOf(b),a=i,z=i;while(a>0&&hs[a-1].l===b.l)a--;while(z<hs.length-1&&hs[z+1].l===b.l)z++;return{l:b.l,a:hs[a].t,z:hs[z].t+H}}
