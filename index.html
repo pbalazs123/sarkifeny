@@ -36,7 +36,6 @@ button:disabled{opacity:.45}
 .bars i{flex:1;border-radius:3px 3px 0 0;min-height:5px}
 .hrs{display:flex;gap:3px;font-size:13px;color:var(--dim)}.hrs span{flex:1;overflow:visible;white-space:nowrap}
 .band{background:var(--band)}
-#yt{aspect-ratio:16/9;width:100%;border:0;display:block;margin-top:14px;background:#02080d}
 textarea{width:100%;margin-top:14px;font:16px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--band);border:0;border-radius:10px;padding:10px;overflow-wrap:anywhere}
 details{border-top:1px solid #24404f;padding:12px 0}summary{cursor:pointer;min-height:32px;font-weight:600}
 details p{padding:8px 0;color:var(--dim)}
@@ -48,7 +47,6 @@ details p{padding:8px 0;color:var(--dim)}
 <div class="row" id="tabs"><button data-c="eszak" aria-pressed="true">Észak</button><button data-c="eszakkelet" aria-pressed="false">Északkelet</button><button data-c="vagen" aria-pressed="false">Kikötő</button></div></div>
 <section><h2>Miért?</h2><div id="why"></div></section>
 <section class="band"><h2>Mikor érdemes nézni?</h2><div id="nights"></div><p class="dim" style="margin-top:14px">Minél magasabb az oszlop, annál jobb az esély. Becslés, nem garancia.</p></section>
-<section><h2>Élő videó Tromsøből</h2><p class="dim">Északon sokkal gyakoribb a sarki fény. Ha nálad felhős az ég, itt akkor is láthatsz valamit.</p><div id="vid" style="margin-top:14px"><button id="vbtn">▶ Videó indítása</button></div><p style="margin-top:12px"><a href="https://www.youtube.com/watch?v=jnOzc1or-oE" target="_blank" rel="noopener">Megnyitás a YouTube-on</a></p></section>
 <section id="push"><h2>Értesítés a telefonodra</h2><p class="dim" id="pmsg">Szólunk, ha Bergenben érdemes kinézni. Egy este legfeljebb kétszer.</p>
 <p class="dim" style="margin-top:6px">Az értesítés mindig Bergenre vonatkozik, akkor is, ha máshol vagy.</p>
 <div class="row" style="padding:14px 0 0"><button id="pon">Értesítést kérek</button><button id="pcopy" hidden>Kód másolása</button><button id="poff" hidden>Kikapcsolás</button></div>
@@ -56,7 +54,7 @@ details p{padding:8px 0;color:var(--dim)}
 <section class="band"><h2>Jó tudni</h2>
 <details><summary>Hogyan nézzem?</summary><p>Nézz észak felé, sötét helyről, ahol nincs utcai lámpa. Várj 10 percet, amíg a szemed megszokja a sötétet. A sarki fény gyakran csak halvány, szürkészöld sáv az ég alján. A telefon éjszakai módja többet lát, mint a szemed.</p></details>
 <details><summary>Mit jelentenek a számok?</summary><p id="nums"></p><p>A Kp 0-tól 9-ig mutatja a sarki fény erejét. <span id="need"></span> Ha a Bz erősen mínuszos, hamarosan erősödhet.</p></details>
-<p class="dim" style="border-top:1px solid #24404f;padding-top:12px">A helyed csak a telefonodon tárolódik. Kerekítve elküldjük az időjárás-szolgálatnak (MET Norway) és a városnév-keresőnek (BigDataCloud). Adatok: NOAA SWPC, MET Norway. Képek: yr.no, Norsk Luftambulanse, Windy. Videó: Arctic Campers.</p></section>
+<p class="dim" style="border-top:1px solid #24404f;padding-top:12px">A helyed csak a telefonodon tárolódik. Kerekítve elküldjük az időjárás-szolgálatnak (MET Norway) és a városnév-keresőnek (BigDataCloud). Adatok: NOAA SWPC, MET Norway. Képek: yr.no, Norsk Luftambulanse, Windy.</p></section>
 </main><script src="core.js?v=2"></script><script>{
 let S=null,cam='eszak',shown='';
 const $=i=>document.getElementById(i),BG={...Sarki.BERGEN,name:'Bergen'};
@@ -149,7 +147,6 @@ function shot(){const c=cam,u=CAM[c]+'t='+Math.floor(Date.now()/6e4);if(u===show
   i.onload=()=>{if(c!==cam)return;shown=u;const g=$('img');g.src=u;g.hidden=false;$('none').hidden=true;const a=$('age');a.hidden=false;a.className='';a.textContent='Betöltve: '+hm(Date.now())};
   i.onerror=()=>{if(c!==cam)return;if(shown.startsWith(CAM[c])){$('age').className='old';return}$('img').hidden=true;$('age').hidden=true;$('none').hidden=false;$('none').textContent='Ez a kamera most nem elérhető.'};i.src=u}
 $('tabs').onclick=e=>{const c=e.target.dataset.c;if(!c)return;cam=c;for(const b of $('tabs').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b.dataset.c===c);$('img').hidden=true;$('age').hidden=true;$('none').hidden=false;$('none').textContent='A kamera képe még töltődik…';shown='';shot()};
-$('vbtn').onclick=()=>{$('vid').innerHTML='<iframe id="yt" title="Élő sarkifény-kamera, Tromsø" src="https://www.youtube.com/embed/jnOzc1or-oE?autoplay=1&mute=1&playsinline=1" allow="autoplay;fullscreen;encrypted-media;picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'};
 let busy=false,again=false;
 async function load(){if(document.hidden)return;if(P!==BG)locate(false);if(!$('camera').hidden)shot();if(busy){again=true;return}busy=true;again=false;const p=P;
   const ks=['kpNow','bz','speed','kpFc','weather'];
