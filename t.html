@@ -1,0 +1,2 @@
+<!doctype html><meta charset=utf-8><title>t</title><pre id=o>wait</pre><script>
+fetch('https://www.yr.no/api/v0/locations/47.50,19.04/cameras').then(r=>r.json()).then(j=>o.textContent='OK '+j.cameras.length).catch(e=>o.textContent='BLOCKED '+e)</script>
