@@ -4,7 +4,7 @@
 <title>Sarki fény Bergen</title>
 <meta name="theme-color" content="#07131f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sarki fény"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="preload" href="core.js" as="script"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <style>
 :root{color-scheme:dark;--bg:#07131f;--ink:#f1f6f5;--dim:#a9bcc4;--band:#0e2231;--go:#62e6a7;--l0:#35505f;--l1:#5f93a5;--l2:#9ddc9a;--l3:#62e6a7}
 *{box-sizing:border-box;min-width:0}
@@ -35,6 +35,7 @@ button:disabled{opacity:.45}
 .hrs{display:flex;gap:3px;font-size:13px;color:var(--dim)}.hrs span{flex:1;overflow:visible;white-space:nowrap}
 .band{background:var(--band)}
 #yt{aspect-ratio:16/9;width:100%;border:0;display:block;margin-top:14px;background:#02080d}
+textarea{width:100%;margin-top:14px;font:16px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--band);border:0;border-radius:10px;padding:10px;overflow-wrap:anywhere}
 details{border-top:1px solid #24404f;padding:12px 0}summary{cursor:pointer;min-height:32px;font-weight:600}
 details p{padding:8px 0;color:var(--dim)}
 </style></head><body><main>
@@ -44,11 +45,14 @@ details p{padding:8px 0;color:var(--dim)}
 <section><h2>Miért?</h2><div id="why"></div></section>
 <section class="band"><h2>Mikor érdemes nézni?</h2><div id="nights"></div><p class="dim" style="margin-top:14px">Minél magasabb az oszlop, annál jobb az esély. Becslés, nem garancia.</p></section>
 <section><h2>Élő videó Tromsøből</h2><p class="dim">Északon sokkal gyakoribb a sarki fény. Ha Bergenben felhős az ég, itt akkor is láthatsz valamit.</p><div id="vid" style="margin-top:14px"><button id="vbtn">▶ Videó indítása</button></div><p style="margin-top:12px"><a href="https://www.youtube.com/watch?v=jnOzc1or-oE" target="_blank" rel="noopener">Megnyitás a YouTube-on</a></p></section>
+<section id="push"><h2>Értesítés a telefonodra</h2><p class="dim" id="pmsg">Szólunk, ha érdemes kinézni. Egy este legfeljebb kétszer.</p>
+<div class="row" style="padding:14px 0 0"><button id="pon">Értesítést kérek</button><button id="pcopy" hidden>Kód másolása</button><button id="poff" hidden>Kikapcsolás</button></div>
+<textarea id="pcode" readonly hidden rows="4" aria-label="Értesítési kód"></textarea></section>
 <section class="band"><h2>Jó tudni</h2>
 <details><summary>Hogyan nézzem?</summary><p>Nézz észak felé, sötét helyről, ahol nincs utcai lámpa. Várj 10 percet, amíg a szemed megszokja a sötétet. Bergenben a sarki fény gyakran csak halvány, szürkészöld sáv az ég alján. A telefon éjszakai módja többet lát, mint a szemed.</p></details>
 <details><summary>Mit jelentenek a számok?</summary><p id="nums"></p><p>A Kp 0-tól 9-ig mutatja a sarki fény erejét. Bergenben nagyjából 3-tól látszhat északon, 5-től akár a fejünk felett is. Ha a Bz erősen mínuszos, hamarosan erősödhet.</p></details>
 <p class="dim" style="border-top:1px solid #24404f;padding-top:12px">Adatok: NOAA SWPC, MET Norway. Képek: yr.no, Norsk Luftambulanse, Windy. Videó: Arctic Campers.</p></section>
-</main><script>{
+</main><script src="core.js"></script><script>{
 let S=null,cam='eszak',shown='';
 const $=i=>document.getElementById(i),TZ='Europe/Oslo';
 const fmt=(t,o)=>new Intl.DateTimeFormat('hu-HU',{timeZone:TZ,...o}).format(t);
@@ -58,51 +62,11 @@ const n1=x=>x.toFixed(1).replace('.',',');
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'most':m<60?m+' perce':m<1440?Math.round(m/60)+' órája':Math.round(m/1440)+' napja'};
 const WORD=['Nem valószínű','Kis esély','Jó esély','Nagyon jó esély'];
 
-// ---------- data straight from the sources, cached on the phone ----------
-const LAT=60.39,LON=5.32,SW='https://services.swpc.noaa.gov/';
-const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),utc=t=>Date.parse(/Z|[+-]\d\d:\d\d$/.test(t)?t:t+'Z'),last=d=>Array.isArray(d)?d[d.length-1]:d;
-const num=x=>{const n=+x;if(x==null||x===''||!Number.isFinite(n))throw Error('bad value');return n};
-function sunAlt(ms) {
-  const r = Math.PI / 180, d = ms / 864e5 - 10957.5;
-  const g = (357.529 + 0.98560028 * d) * r, q = 280.459 + 0.98564736 * d;
-  const l = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * r, e = 23.439 * r;
-  const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), dec = Math.asin(Math.sin(e) * Math.sin(l));
-  const ha = (18.697374558 + 24.06570982441908 * d) * 15 * r + LON * r - ra;
-  return Math.asin(Math.sin(LAT * r) * Math.sin(dec) + Math.cos(LAT * r) * Math.cos(dec) * Math.cos(ha)) / r;
-}
-const lerp = (x, pts) => {
-  if (x <= pts[0][0]) return pts[0][1];
-  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) {
-    const [a, b] = pts[i - 1], [c, d] = pts[i]; return b + (d - b) * (x - a) / (c - a);
-  }
-  return pts.at(-1)[1];
-};
-const kpScore = k => lerp(k, [[1, 0], [2, .15], [3, .4], [4, .7], [5, .9], [6, 1]]);
-const dark = ms => clamp((-5 - sunAlt(ms)) / 5);          // 0 at -5°, 1 at -10°
-const clear = c => lerp(c, [[20, 1], [50, .75], [75, .4], [90, .15], [100, 0]]);
-const at = (list, t, maxGap) => { // latest entry that started at or before t
-  let r = null; for (const x of list || []) if (x.t <= t) r = x; else break;
-  return r && t - r.t < maxGap ? r : null;
-};
-const level = s => s >= .55 ? 3 : s >= .4 ? 2 : s >= .12 ? 1 : 0;
-
-
-const SRC={
-  kpNow:[SW+'json/planetary_k_index_1m.json',55e3,d=>{const x=last(d);return{t:utc(x.time_tag),v:num(x.estimated_kp)}}],
-  bz:[SW+'products/summary/solar-wind-mag-field.json',55e3,d=>{const x=last(d);return{t:utc(x.time_tag),v:num(x.bz_gsm)}}],
-  speed:[SW+'products/summary/solar-wind-speed.json',55e3,d=>{const x=last(d);return{t:utc(x.time_tag),v:num(x.proton_speed)}}],
-  kpFc:[SW+'products/noaa-planetary-k-index-forecast.json',6e5,d=>d.map(x=>({t:utc(x.time_tag),v:num(x.kp)}))],
-  weather:[`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${LAT}&lon=${LON}`,18e5,d=>d.properties.timeseries.map(x=>({t:utc(x.time),c:num(x.data.instant.details.cloud_area_fraction),temp:x.data.instant.details.air_temperature}))],
-  oval:[SW+'json/ovation_aurora_latest.json',6e5,d=>{let over=0,north=0;for(const[lo,la,v]of d.coordinates)if(lo>=3&&lo<=8){if(la===60)over=Math.max(over,v);if(la>=61&&la<=64)north=Math.max(north,v)}return{t:utc(d['Forecast Time']),over,north}}]};
+// ---------- data: cached on the phone, rules in core.js ----------
+const{SRC}=Sarki,state=()=>Sarki.state(D);
 let D={};try{D=JSON.parse(localStorage.sarkifeny1||'{}')}catch{}
 async function get(k){const[u,every,parse]=SRC[k];if(D[k]&&Date.now()-D[k].at<every&&D[k].at<=Date.now())return true;
   try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);D[k]={at:Date.now(),d:parse(await r.json())};try{localStorage.sarkifeny1=JSON.stringify(D)}catch{}return true}catch(e){console.warn(k,e);return false}}
-const freshD=(k,ms)=>{const d=D[k]?.d;return d&&Date.now()-d.t<ms?d:null};
-function state(){const now=Date.now(),kp=freshD('kpNow',27e5),bz=freshD('bz',27e5),sp=freshD('speed',27e5),ov=freshD('oval',2*H),wx=D.weather?.d,fc=D.kpFc?.d,w=at(wx,now,7*H),kpv=kp?.v??at(fc,now,3*H)?.v??null;
-  let act=null;if(kpv!=null){act=kpScore(kpv);if(ov)act=act*.6+clamp(Math.max(ov.over*1.5,ov.north)/40)*.4;if(bz)act=clamp(act+(bz.v<=-10?.2:bz.v<=-5?.1:0))}
-  const dk=dark(now),score=act==null||!w?null:act*clear(w.c)*dk,hours=[];
-  for(let t=Math.floor(now/H)*H,i=0;i<60;i++,t+=H){const k=at(fc,t,3*H),c=at(wx,t,7*H);if(!k||!c)continue;const d=dark(t+H/2),s=i===0&&score!=null?score:kpScore(k.v)*clear(c.c)*d;hours.push({t,d:d>0,s,l:level(s)})}
-  return{now,act:act==null?null:level(act),dark:dk>0,level:score==null?null:level(score),kp:kpv,bz:bz?.v??null,speed:sp?.v??null,cloud:w?.c??null,temp:w?.temp??null,dataAt:kp?.t??null,hours}}
 function nights(){const g={};for(const h of S.hours)if(h.d)(g[day(h.t-12*H)]??=[]).push(h);return Object.entries(g).slice(0,3)}
 function best(hs){let b=hs[0];for(const h of hs)if(h.s>b.s)b=h;
   let i=hs.indexOf(b),a=i,z=i;while(a>0&&hs[a-1].l===b.l)a--;while(z<hs.length-1&&hs[z+1].l===b.l)z++;return{l:b.l,a:hs[a].t,z:hs[z].t+H}}
@@ -146,5 +110,34 @@ async function load(){if(document.hidden)return;shot();if(busy)return;busy=true;
   if(await get('oval')&&ok.some(Boolean)){S=state();draw()} // big file, so it comes last
   busy=false}
 if(D.kpNow){S=state();draw()}
+// ---------- notifications ----------
+// The key pair is made on this phone. The code holds the subscription and the key, and is stored only as a GitHub secret.
+const KEY='sarkifeny-push1',b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const saved=()=>{try{return JSON.parse(localStorage[KEY]||'null')}catch{return null}};
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,home=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+const can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const sw='serviceWorker'in navigator?navigator.serviceWorker.register('sw.js').catch(e=>(console.warn(e),null)):Promise.resolve(null);
+const say=m=>$('pmsg').textContent=m;
+function ui(code){$('pon').hidden=!!code;$('pcopy').hidden=$('poff').hidden=$('pcode').hidden=!code;$('pcode').value=code||'';
+  if(code)say('Engedélyezve ezen a telefonon. Küldd el az alábbi kódot annak, aki az alkalmazást kezeli. Addig nem jön értesítés. Másnak ne add oda a kódot.')}
+async function pinit(){
+  if(ios&&!home){$('pon').hidden=true;return say('iPhone-on előbb tedd ki az oldalt a főképernyőre (Megosztás, majd Főképernyőhöz adás). Utána onnan nyisd meg, és itt megjelenik a gomb.')}
+  if(!can){$('pon').hidden=true;return say('Ez a böngésző nem tud értesítést fogadni.')}
+  const r=await sw,s=await r?.pushManager.getSubscription(),c=saved();
+  if(s&&c&&c.endpoint===s.endpoint&&Notification.permission==='granted')ui(c.code);
+  else if(c)say('Az értesítés már nem él ezen a telefonon. Kérj új kódot a gombbal.')}
+$('pon').onclick=async()=>{$('pon').disabled=true;try{
+  const p=await Notification.requestPermission();
+  if(p!=='granted'){say('Nincs engedélyezve. A telefon beállításaiban, az Értesítéseknél tudod bekapcsolni.');return}
+  if(!await sw)throw Error('no service worker');const r=await navigator.serviceWorker.ready;
+  const old=await r.pushManager.getSubscription();if(old)await old.unsubscribe();
+  const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']),pub=await crypto.subtle.exportKey('raw',k.publicKey),{d}=await crypto.subtle.exportKey('jwk',k.privateKey);
+  const s=(await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:new Uint8Array(pub)})).toJSON();
+  const code='SF1.'+b64(new TextEncoder().encode(JSON.stringify({s:{endpoint:s.endpoint,keys:s.keys},p:b64(pub),d})));
+  try{localStorage[KEY]=JSON.stringify({endpoint:s.endpoint,code})}catch{}ui(code)
+}catch(e){console.warn(e);say('Nem sikerült. Próbáld újra később.')}finally{$('pon').disabled=false}};
+$('pcopy').onclick=async()=>{const t=$('pcode');try{await navigator.clipboard.writeText(t.value)}catch{t.focus();t.select();document.execCommand('copy')}$('pcopy').textContent='Másolva';setTimeout(()=>$('pcopy').textContent='Kód másolása',2000)};
+$('poff').onclick=async()=>{try{await(await(await sw)?.pushManager.getSubscription())?.unsubscribe();try{localStorage.removeItem(KEY)}catch{}ui(null);say('Kikapcsolva. Nem jön több értesítés.')}catch(e){console.warn(e);say('Nem sikerült kikapcsolni. Próbáld újra.')}};
+pinit().catch(console.warn);
 load();setInterval(load,60e3);document.addEventListener('visibilitychange',load);addEventListener('online',load);
 }</script></body></html>

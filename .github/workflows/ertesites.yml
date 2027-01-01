@@ -1,0 +1,44 @@
+name: Értesítés
+on:
+  schedule:
+    - cron: '7,22,37,52 14-23,0-7 * * *' # UTC; the script stops at once when it isn't dark
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test notification
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: write # re-enables this schedule, which GitHub pauses after 60 quiet days
+concurrency:
+  group: ertesites
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ertesites/last-alert.json
+          key: alert-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: alert-
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: ertesites
+      - id: check
+        run: node check.mjs
+        working-directory: ertesites
+        env:
+          PUSH_PHONES: ${{ secrets.PUSH_PHONES }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
+      - if: always() && steps.check.outputs.sent == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ertesites/last-alert.json
+          key: alert-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: always() && github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/ertesites.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
