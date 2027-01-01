@@ -97,19 +97,20 @@ function locate(ask){if(!navigator.geolocation)return ask&&($('upd').textContent
   {enableHighAccuracy:false,maximumAge:0,timeout:12e3})}
 $('here').onclick=()=>{if(ME)choose(ME);locAt=0;locate(true)};$('bergen').onclick=()=>choose(BG);
 // ---------- weather ----------
-function sky(c=''){c=c.replace(/_.*/,'');if(!c)return'';if(c.includes('thunder'))return'Zivatar';
+const cloudy=c=>c<25?'Tiszta':c<60?'Részben felhős':c<85?'Felhős':'Nagyon felhős';
+function sky(c='',pct){c=c.replace(/_.*/,'');if(c.includes('thunder'))return'Zivatar';
   const q=c.startsWith('light')?'Gyenge ':c.startsWith('heavy')?'Erős ':'',show=c.includes('showers');
   const w=c.includes('sleet')?(show?'havaseső-zápor':'havas eső'):c.includes('snow')?(show?'hózápor':'havazás'):c.includes('rain')?(show?'zápor':'eső'):'';
-  return w?(q+w).replace(/^./,x=>x.toUpperCase()):{clearsky:'Derült',fair:'Többnyire derült',partlycloudy:'Részben felhős',cloudy:'Felhős',fog:'Köd'}[c]||''}
+  return w?(q+w).replace(/^./,x=>x.toUpperCase()):c==='fog'?'Köd':cloudy(pct)+' ég'}
 const deg=t=>{const r=Math.round(t);return(r<0?'−'+-r:r)+' °C'};
 function sunNext(){const r=[];let a=Sarki.sunAlt(Date.now(),P)>-.83;for(let t=Date.now(),e=t+24*H;t<e;t+=12e4){const b=Sarki.sunAlt(t,P)>-.83;if(b!==a)r.push((b?'Napkelte: ':'Napnyugta: ')+hm(t));a=b}return r}
 function weather(){const w=S.wx,nx=S.next;if(!w||w.temp==null){$('wt').textContent='–';$('ws').textContent='Nincs időjárási adat';$('wd').textContent='';return}
   const v=(w.w||0)*3.6,f=w.temp<=10&&v>4.8?13.12+.6215*w.temp-11.37*v**.16+.3965*w.temp*v**.16:null,ts=nx.map(x=>x.temp).filter(x=>x!=null);
   const wet=nx.find(x=>x.mm>=.1),b=[];
-  if(f!=null&&Math.round(f)<Math.round(w.temp))b.push('Hőérzet: '+deg(f));b.push('Szél: '+Math.round(v)+' km/h');
+  if(f!=null&&Math.round(f)<Math.round(w.temp))b.push('Hőérzet: '+deg(f));b.push('Felhőzet: '+Math.round(w.c)+'%','Szél: '+Math.round(v)+' km/h');
   if(ts.length>1)b.push(`Következő 12 óra: ${deg(Math.min(...ts))} és ${deg(Math.max(...ts))} között`);
   b.push(wet?(wet.t<=Date.now()?'Csapadék: most':'Csapadék kezdete: '+hm(wet.t)):'Nem várható csapadék');
-  $('wt').textContent=deg(w.temp);$('ws').textContent=[P.name,sky(w.sym)].filter(Boolean).join(' · ');$('wd').textContent=[...b,...sunNext()].join(' · ')}
+  $('wt').textContent=deg(w.temp);$('ws').textContent=[P.name,sky(w.sym,w.c)].filter(Boolean).join(' · ');$('wd').textContent=[...b,...sunNext()].join(' · ')}
 function nights(){const g={};for(const h of S.hours)if(h.d)(g[day(h.t-12*H)]??=[]).push(h);return Object.entries(g).slice(0,3)}
 function best(hs){let b=hs[0];for(const h of hs)if(h.s>b.s)b=h;
   let i=hs.indexOf(b),a=i,z=i;while(a>0&&hs[a-1].l===b.l)a--;while(z<hs.length-1&&hs[z+1].l===b.l)z++;return{l:b.l,a:hs[a].t,z:hs[z].t+H}}
@@ -131,7 +132,7 @@ function draw(){
   const[v,s]=verdict();if($('big').textContent!==v)$('big').textContent=v;if($('sub').textContent!==s)$('sub').textContent=s;
   $('verdict').dataset.l=S.level??'';
   const c=S.cloud,A=['Gyenge','Közepes','Erős','Nagyon erős'];
-  const why=[[S.act==null?'Nincs adat':A[S.act],'Sarki fény itt'],[c==null?'Nincs adat':c<25?'Tiszta':c<60?'Részben felhős':c<85?'Felhős':'Nagyon felhős','Égbolt'],[S.dark?'Sötét':'Világos','Fény odakint']];
+  const why=[[S.act==null?'Nincs adat':A[S.act],'Sarki fény itt'],[c==null?'Nincs adat':cloudy(c),'Égbolt'],[S.dark?'Sötét':'Világos','Fény odakint']];
   $('why').innerHTML=why.map(([b,t])=>`<p><b>${b}</b><span class="dim">${t}</span></p>`).join('');
   const show=(x,u='')=>x==null?'nincs adat':String(x).replace('.',',')+u;
   $('nums').textContent=`Kp: ${S.kp==null?'nincs adat':n1(S.kp)} · Bz: ${show(S.bz,' nT')} · Napszél: ${show(S.speed,' km/s')} · Felhő: ${c==null?'nincs adat':Math.round(c)+'%'}`;
