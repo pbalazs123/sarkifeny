@@ -1,5 +1,6 @@
+// On every release, raise <meta name="version"> in index.html: open pages then reload themselves.
 // Notifications + the page shell when offline. Live data and cameras are never cached here.
-const CACHE = 'sarkifeny-2', SHELL = ['./', 'core.js?v=2', 'icon.png', 'manifest.json'];
+const CACHE = 'sarkifeny-3', SHELL = ['./', 'core.js?v=2', 'icon.png', 'manifest.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('sarkifeny-') && k !== CACHE) await caches.delete(k);
@@ -10,7 +11,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    try { const r = await fetch(e.request); if (r.ok) e.waitUntil(c.put(e.request, r.clone())); return r; }
+    try { const r = await fetch(e.request, { cache: 'no-cache' }); if (r.ok) e.waitUntil(c.put(e.request, r.clone())); return r; }
     catch (err) { const r = await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' && await c.match('./')); if (r) return r; throw err; }
   })());
 });

@@ -2,6 +2,7 @@
 <html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sarki fény Bergen</title>
+<meta name="version" content="7">
 <meta name="theme-color" content="#07131f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sarki fény"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="core.js?v=2" as="script"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -199,5 +200,11 @@ $('poff').onclick=async()=>{try{await(await(await sw)?.pushManager.getSubscripti
 pinit().catch(console.warn);
 // first visit: ask for the position once; later: open on the last choice
 if(mode==='itt'&&ME)choose(ME,false);else{if(mode!=='bergen'){ME=null;locate(true)}else if(ME)$('here').textContent='Itt: '+ME.name;load()}
+// ---------- self-update: reload once when a newer version is published ----------
+const VER=document.querySelector('meta[name=version]').content;let verAt=0;
+async function update(){if(document.hidden||Date.now()-verAt<3e5)return;verAt=Date.now();
+  try{const r=await fetch('./',{cache:'reload'}),v=r.ok&&(await r.text()).match(/name="version" content="(\d+)"/)?.[1];
+    if(v&&+v>+VER&&sessionStorage.upd!==v){sessionStorage.upd=v;location.reload()}}catch{}}
+update();setInterval(update,6e4);document.addEventListener('visibilitychange',update);
 setInterval(load,60e3);document.addEventListener('visibilitychange',load);addEventListener('online',load);
 }</script></body></html>
