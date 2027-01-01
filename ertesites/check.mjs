@@ -23,14 +23,14 @@ async function decide() {
   if (test) return { title: 'Teszt: működik az értesítés', body: 'Így szólunk majd, ha érdemes kinézni.' };
   if (Sarki.sunAlt(now) > -5) { console.log('Not dark.'); return null; }
   const D = {};
-  await Promise.all(Object.entries(Sarki.SRC).map(async ([k, [url, , parse]]) => {
+  await Promise.all(Object.entries(Sarki.sources()).map(async ([k, [url, , parse]]) => {
     for (let i = 0; i < 2 && !D[k]; i++) try {
       const r = await fetch(url, { headers: { 'user-agent': 'sarkifeny/1.0 ' + PAGE }, signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw Error('HTTP ' + r.status);
       D[k] = { d: parse(await r.json()) };
     } catch (e) { console.log(k, 'failed:', e.message); }
   }));
-  const s = Sarki.state(D, now);
+  const s = Sarki.state(D, Sarki.BERGEN, now);
   const fmt = (t, o) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Oslo', hourCycle: 'h23', ...o }).format(t);
   const hour = +fmt(now, { hour: '2-digit' }), night = fmt(now - 12 * H, {});
   console.log(`level ${s.level}, Kp ${s.kp}, cloud ${s.cloud}%, ${hour}h`);

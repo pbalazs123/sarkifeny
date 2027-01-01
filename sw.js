@@ -1,5 +1,5 @@
 // Notifications + the page shell when offline. Live data and cameras are never cached here.
-const CACHE = 'sarkifeny-1', SHELL = ['./', 'core.js', 'icon.png', 'manifest.json'];
+const CACHE = 'sarkifeny-2', SHELL = ['./', 'core.js?v=2', 'icon.png', 'manifest.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('sarkifeny-') && k !== CACHE) await caches.delete(k);

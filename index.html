@@ -4,7 +4,7 @@
 <title>Sarki fény Bergen</title>
 <meta name="theme-color" content="#07131f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sarki fény"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" href="core.js" as="script"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="preload" href="core.js?v=2" as="script"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <style>
 :root{color-scheme:dark;--bg:#07131f;--ink:#f1f6f5;--dim:#a9bcc4;--band:#0e2231;--go:#62e6a7;--l0:#35505f;--l1:#5f93a5;--l2:#9ddc9a;--l3:#62e6a7}
 *{box-sizing:border-box;min-width:0}
@@ -27,6 +27,8 @@ button:disabled{opacity:.45}
 .row{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 0}
 #verdict[data-l="3"],#verdict[data-l="2"]{background:var(--go);color:#062015}
 #verdict[data-l="3"] .dim,#verdict[data-l="2"] .dim{color:#0c3b28}
+#places{padding-block:calc(12px + env(safe-area-inset-top)) 12px}
+#wx{padding:16px 18px}#wnow{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}#wt{font-size:34px;line-height:1.1;letter-spacing:-.02em}#ws{font-size:19px}#wd{margin-top:4px}
 #why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:4px}
 #why b{display:block;font-size:19px;line-height:1.2}
 #nights{display:grid;gap:22px}
@@ -39,22 +41,26 @@ textarea{width:100%;margin-top:14px;font:16px/1.4 ui-monospace,monospace;color:v
 details{border-top:1px solid #24404f;padding:12px 0}summary{cursor:pointer;min-height:32px;font-weight:600}
 details p{padding:8px 0;color:var(--dim)}
 </style></head><body><main>
+<div class="row" id="places"><button id="here" aria-pressed="false">Saját helyem</button><button id="bergen" aria-pressed="true">Bergen</button></div>
 <section id="verdict" aria-live="polite"><h1 id="big">Betöltés…</h1><p id="sub"></p><p class="dim" id="upd" style="margin-top:10px"></p></section>
-<div id="cam"><div id="none">A kamera képe még töltődik…</div><img id="img" referrerpolicy="no-referrer" alt="Kamerakép Bergenből" hidden><p id="age" hidden></p></div>
-<div class="row" id="tabs"><button data-c="eszak" aria-pressed="true">Észak</button><button data-c="eszakkelet" aria-pressed="false">Északkelet</button><button data-c="vagen" aria-pressed="false">Kikötő</button></div>
+<section class="band" id="wx"><p id="wnow"><b id="wt">–</b><span id="ws"></span></p><p class="dim" id="wd"></p></section>
+<div id="camera"><div id="cam"><div id="none">A kamera képe még töltődik…</div><img id="img" referrerpolicy="no-referrer" alt="Kamerakép Bergenből" hidden><p id="age" hidden></p></div>
+<div class="row" id="tabs"><button data-c="eszak" aria-pressed="true">Észak</button><button data-c="eszakkelet" aria-pressed="false">Északkelet</button><button data-c="vagen" aria-pressed="false">Kikötő</button></div></div>
 <section><h2>Miért?</h2><div id="why"></div></section>
 <section class="band"><h2>Mikor érdemes nézni?</h2><div id="nights"></div><p class="dim" style="margin-top:14px">Minél magasabb az oszlop, annál jobb az esély. Becslés, nem garancia.</p></section>
-<section><h2>Élő videó Tromsøből</h2><p class="dim">Északon sokkal gyakoribb a sarki fény. Ha Bergenben felhős az ég, itt akkor is láthatsz valamit.</p><div id="vid" style="margin-top:14px"><button id="vbtn">▶ Videó indítása</button></div><p style="margin-top:12px"><a href="https://www.youtube.com/watch?v=jnOzc1or-oE" target="_blank" rel="noopener">Megnyitás a YouTube-on</a></p></section>
-<section id="push"><h2>Értesítés a telefonodra</h2><p class="dim" id="pmsg">Szólunk, ha érdemes kinézni. Egy este legfeljebb kétszer.</p>
+<section><h2>Élő videó Tromsøből</h2><p class="dim">Északon sokkal gyakoribb a sarki fény. Ha nálad felhős az ég, itt akkor is láthatsz valamit.</p><div id="vid" style="margin-top:14px"><button id="vbtn">▶ Videó indítása</button></div><p style="margin-top:12px"><a href="https://www.youtube.com/watch?v=jnOzc1or-oE" target="_blank" rel="noopener">Megnyitás a YouTube-on</a></p></section>
+<section id="push"><h2>Értesítés a telefonodra</h2><p class="dim" id="pmsg">Szólunk, ha Bergenben érdemes kinézni. Egy este legfeljebb kétszer.</p>
+<p class="dim" style="margin-top:6px">Az értesítés mindig Bergenre vonatkozik, akkor is, ha máshol vagy.</p>
 <div class="row" style="padding:14px 0 0"><button id="pon">Értesítést kérek</button><button id="pcopy" hidden>Kód másolása</button><button id="poff" hidden>Kikapcsolás</button></div>
 <textarea id="pcode" readonly hidden rows="4" aria-label="Értesítési kód"></textarea></section>
 <section class="band"><h2>Jó tudni</h2>
-<details><summary>Hogyan nézzem?</summary><p>Nézz észak felé, sötét helyről, ahol nincs utcai lámpa. Várj 10 percet, amíg a szemed megszokja a sötétet. Bergenben a sarki fény gyakran csak halvány, szürkészöld sáv az ég alján. A telefon éjszakai módja többet lát, mint a szemed.</p></details>
-<details><summary>Mit jelentenek a számok?</summary><p id="nums"></p><p>A Kp 0-tól 9-ig mutatja a sarki fény erejét. Bergenben nagyjából 3-tól látszhat északon, 5-től akár a fejünk felett is. Ha a Bz erősen mínuszos, hamarosan erősödhet.</p></details>
-<p class="dim" style="border-top:1px solid #24404f;padding-top:12px">Adatok: NOAA SWPC, MET Norway. Képek: yr.no, Norsk Luftambulanse, Windy. Videó: Arctic Campers.</p></section>
-</main><script src="core.js"></script><script>{
+<details><summary>Hogyan nézzem?</summary><p>Nézz észak felé, sötét helyről, ahol nincs utcai lámpa. Várj 10 percet, amíg a szemed megszokja a sötétet. A sarki fény gyakran csak halvány, szürkészöld sáv az ég alján. A telefon éjszakai módja többet lát, mint a szemed.</p></details>
+<details><summary>Mit jelentenek a számok?</summary><p id="nums"></p><p>A Kp 0-tól 9-ig mutatja a sarki fény erejét. <span id="need"></span> Ha a Bz erősen mínuszos, hamarosan erősödhet.</p></details>
+<p class="dim" style="border-top:1px solid #24404f;padding-top:12px">A helyed csak a telefonodon tárolódik. Kerekítve elküldjük az időjárás-szolgálatnak (MET Norway) és a városnév-keresőnek (BigDataCloud). Adatok: NOAA SWPC, MET Norway. Képek: yr.no, Norsk Luftambulanse, Windy. Videó: Arctic Campers.</p></section>
+</main><script src="core.js?v=2"></script><script>{
 let S=null,cam='eszak',shown='';
-const $=i=>document.getElementById(i),TZ='Europe/Oslo';
+const $=i=>document.getElementById(i),BG={...Sarki.BERGEN,name:'Bergen'};
+let P=BG,TZ='Europe/Oslo';
 const fmt=(t,o)=>new Intl.DateTimeFormat('hu-HU',{timeZone:TZ,...o}).format(t);
 const hm=t=>fmt(t,{hour:'2-digit',minute:'2-digit'}),hr=t=>+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hourCycle:'h23'}).format(t);
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(t),H=36e5;
@@ -63,21 +69,61 @@ const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'most':m<60?m+' 
 const WORD=['Nem valószínű','Kis esély','Jó esély','Nagyon jó esély'];
 
 // ---------- data: cached on the phone, rules in core.js ----------
-const{SRC}=Sarki,state=()=>Sarki.state(D);
-let D={};try{D=JSON.parse(localStorage.sarkifeny1||'{}')}catch{}
-async function get(k){const[u,every,parse]=SRC[k];if(D[k]&&Date.now()-D[k].at<every&&D[k].at<=Date.now())return true;
-  try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);D[k]={at:Date.now(),d:parse(await r.json())};try{localStorage.sarkifeny1=JSON.stringify(D)}catch{}return true}catch(e){console.warn(k,e);return false}}
+const LS={get(k){try{return JSON.parse(localStorage[k]||'null')}catch{return null}},set(k,v){try{localStorage[k]=JSON.stringify(v)}catch{}}};
+const LOCAL={weather:1,oval:1},pid=p=>p.lat.toFixed(2)+','+p.lon.toFixed(2),key=(k,p)=>LOCAL[k]?k+'@'+pid(p):k;
+let D=LS.get('sarkifeny2')||{};
+const state=()=>Sarki.state(Object.fromEntries(Object.keys(Sarki.sources()).map(k=>[k,D[key(k,P)]])),P);
+async function get(k,p){const[u,every,parse]=Sarki.sources(p)[k],id=key(k,p);if(D[id]&&Date.now()-D[id].at<every&&D[id].at<=Date.now())return true;
+  try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);D[id]={at:Date.now(),d:parse(await r.json())};
+    for(const x in D)if(x.includes('@')&&Date.now()-D[x].at>864e5)delete D[x];LS.set('sarkifeny2',D);return true}catch(e){console.warn(k,e);return false}}
+// ---------- place ----------
+const km=(a,b)=>{const r=Math.PI/180;return 6371*Math.hypot((a.lat-b.lat)*r,(a.lon-b.lon)*r*Math.cos((a.lat+b.lat)/2*r))};
+let ME=LS.get('sarkifeny-hely'),locAt=0;const mode=LS.get('sarkifeny-mod');
+function choose(p,save=true){P=p;const me=p!==BG,far=km(p,BG)>40;TZ=me?undefined:'Europe/Oslo';
+  $('here').textContent=ME?'Itt: '+ME.name:'Saját helyem';$('here').setAttribute('aria-pressed',me);$('bergen').setAttribute('aria-pressed',!me);
+  $('bergen').hidden=me&&!far;$('camera').hidden=far;if(save)LS.set('sarkifeny-mod',me?'itt':'bergen');S=state();draw();load()}
+function locate(ask){if(!navigator.geolocation)return ask&&($('upd').textContent='Ez a böngésző nem tudja megadni a helyedet.');
+  if(!ask&&Date.now()-locAt<6e5)return;locAt=Date.now();if(ask&&!ME)$('here').textContent='Keresem…';
+  navigator.geolocation.getCurrentPosition(async({coords:c})=>{
+    const n={lat:+c.latitude.toFixed(2),lon:+c.longitude.toFixed(2),name:'Saját helyem'};
+    if(ME&&km(ME,n)<3&&ME.name!=='Saját helyem'){if(ask||P!==BG)choose(ME);return}
+    const wasHere=P!==BG;ME=n;if(ask||wasHere)choose(ME);
+    try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${n.lat}&longitude=${n.lon}&localityLanguage=hu`,{signal:AbortSignal.timeout(8000)});
+      if(r.ok){const g=await r.json();n.name=g.city||g.locality||g.principalSubdivision||n.name}}catch(e){console.warn(e)}
+    if(ME!==n)return;LS.set('sarkifeny-hely',n);$('here').textContent='Itt: '+n.name;if(P===n)draw()
+  },e=>{locAt=0;$('here').textContent=ME?'Itt: '+ME.name:'Saját helyem';
+    if(e.code===1&&!ME)LS.set('sarkifeny-mod','bergen');
+    if(ask)$('upd').textContent=e.code===1?'A helyed nincs engedélyezve. A telefon beállításaiban tudod bekapcsolni.':'Most nem sikerült megtalálni a helyedet. Próbáld újra.'},
+  {enableHighAccuracy:false,maximumAge:0,timeout:12e3})}
+$('here').onclick=()=>{if(ME)choose(ME);locAt=0;locate(true)};$('bergen').onclick=()=>choose(BG);
+// ---------- weather ----------
+function sky(c=''){c=c.replace(/_.*/,'');if(!c)return'';if(c.includes('thunder'))return'Zivatar';
+  const q=c.startsWith('light')?'Gyenge ':c.startsWith('heavy')?'Erős ':'',show=c.includes('showers');
+  const w=c.includes('sleet')?(show?'havaseső-zápor':'havas eső'):c.includes('snow')?(show?'hózápor':'havazás'):c.includes('rain')?(show?'zápor':'eső'):'';
+  return w?(q+w).replace(/^./,x=>x.toUpperCase()):{clearsky:'Derült',fair:'Többnyire derült',partlycloudy:'Részben felhős',cloudy:'Felhős',fog:'Köd'}[c]||''}
+const deg=t=>{const r=Math.round(t);return(r<0?'−'+-r:r)+' °C'};
+function sunNext(){const r=[];let a=Sarki.sunAlt(Date.now(),P)>-.83;for(let t=Date.now(),e=t+24*H;t<e;t+=12e4){const b=Sarki.sunAlt(t,P)>-.83;if(b!==a)r.push((b?'Napkelte: ':'Napnyugta: ')+hm(t));a=b}return r}
+function weather(){const w=S.wx,nx=S.next;if(!w||w.temp==null){$('wt').textContent='–';$('ws').textContent='Nincs időjárási adat';$('wd').textContent='';return}
+  const v=(w.w||0)*3.6,f=w.temp<=10&&v>4.8?13.12+.6215*w.temp-11.37*v**.16+.3965*w.temp*v**.16:null,ts=nx.map(x=>x.temp).filter(x=>x!=null);
+  const wet=nx.find(x=>x.mm>=.1),b=[];
+  if(f!=null&&Math.round(f)<Math.round(w.temp))b.push('Hőérzet: '+deg(f));b.push('Szél: '+Math.round(v)+' km/h');
+  if(ts.length>1)b.push(`Következő 12 óra: ${deg(Math.min(...ts))} és ${deg(Math.max(...ts))} között`);
+  b.push(wet?(wet.t<=Date.now()?'Csapadék: most':'Csapadék kezdete: '+hm(wet.t)):'Nem várható csapadék');
+  $('wt').textContent=deg(w.temp);$('ws').textContent=[P.name,sky(w.sym)].filter(Boolean).join(' · ');$('wd').textContent=[...b,...sunNext()].join(' · ')}
 function nights(){const g={};for(const h of S.hours)if(h.d)(g[day(h.t-12*H)]??=[]).push(h);return Object.entries(g).slice(0,3)}
 function best(hs){let b=hs[0];for(const h of hs)if(h.s>b.s)b=h;
   let i=hs.indexOf(b),a=i,z=i;while(a>0&&hs[a-1].l===b.l)a--;while(z<hs.length-1&&hs[z+1].l===b.l)z++;return{l:b.l,a:hs[a].t,z:hs[z].t+H}}
 function verdict(){
   const late=S.hours.filter(h=>h.d&&h.t>S.now&&h.t<S.now+16*H).filter(h=>h.l>Math.max(1,S.level||0)),next=late[0];
   const tail=next?` Jobb esély várható ${hr(next.t)} óra körül.`:'';
-  if(S.level==null)return['Most nincs elég friss adat','Nézd meg az élő képet lent, és próbáld újra pár perc múlva.'];
+  if(S.level==null)return['Most nincs elég friss adat','Próbáld újra pár perc múlva.'];
+  if(P.lat<0)return['Itt nem tudunk becsülni','Ez az oldal az északi sarki fényt mutatja.'];
+  const need=Sarki.needKp(P),cams=!$('camera').hidden;
+  if(S.act===0&&(need==null||need>=5))return['Itt most nem látható',need==null?'Ezen a helyen szinte soha nem látszik sarki fény.':`Ezen a helyen csak nagyon erős napvihar idején látszik. Kb. ${Math.ceil(need)}-${['','es','es','as','es','ös','os','es','as','es'][Math.ceil(need)]} Kp kell hozzá, most ${n1(S.kp)}.`+tail];
   if(!S.dark)return['Még túl világos van','Sarki fényt csak sötétben lehet látni.'+tail];
   if(S.level===3)return['Menj ki most!','Erős a sarki fény, és elég tiszta az ég. Nézz észak felé.'];
   if(S.level===2)return['Érdemes kinézni!','Jó esély van rá. Nézz észak felé, sötét helyről.'];
-  if(S.act>=2)return['Lehet sarki fény, de felhős az ég',`Nézd a képet: ha csillagokat látsz, menj ki, és nézz észak felé.`+tail];
+  if(S.act>=2)return['Lehet sarki fény, de felhős az ég',(cams?'Nézd a képet: ha csillagokat látsz, menj ki, és nézz észak felé.':'Ha csillagokat látsz, nézz észak felé, sötét helyről.')+tail];
   if(S.level===1)return['Kis esély van rá','Talán halványan látszik az ég alján, északon.'+tail];
   return['Most nem valószínű',(S.act<1?'Most gyenge a sarki fény.':'Nem elég erős, vagy túl felhős az ég.')+tail];
 }
@@ -85,10 +131,11 @@ function draw(){
   const[v,s]=verdict();if($('big').textContent!==v)$('big').textContent=v;if($('sub').textContent!==s)$('sub').textContent=s;
   $('verdict').dataset.l=S.level??'';
   const c=S.cloud,A=['Gyenge','Közepes','Erős','Nagyon erős'];
-  const why=[[S.act==null?'Nincs adat':A[S.act],'Sarki fény'],[c==null?'Nincs adat':c<25?'Tiszta':c<60?'Részben felhős':c<85?'Felhős':'Nagyon felhős','Égbolt'],[S.dark?'Sötét':'Világos','Fény odakint']];
+  const why=[[S.act==null?'Nincs adat':A[S.act],'Sarki fény itt'],[c==null?'Nincs adat':c<25?'Tiszta':c<60?'Részben felhős':c<85?'Felhős':'Nagyon felhős','Égbolt'],[S.dark?'Sötét':'Világos','Fény odakint']];
   $('why').innerHTML=why.map(([b,t])=>`<p><b>${b}</b><span class="dim">${t}</span></p>`).join('');
   const show=(x,u='')=>x==null?'nincs adat':String(x).replace('.',',')+u;
-  $('nums').textContent=`Kp: ${S.kp==null?'nincs adat':n1(S.kp)} · Bz: ${show(S.bz,' nT')} · Napszél: ${show(S.speed,' km/s')} · Felhő: ${c==null?'nincs adat':Math.round(c)+'%'} · Hőmérséklet: ${show(S.temp,' °C')}`;
+  $('nums').textContent=`Kp: ${S.kp==null?'nincs adat':n1(S.kp)} · Bz: ${show(S.bz,' nT')} · Napszél: ${show(S.speed,' km/s')} · Felhő: ${c==null?'nincs adat':Math.round(c)+'%'}`;
+  const nk=Sarki.needKp(P);$('need').textContent=P.lat<0||nk==null?'Itt szinte soha nem látszik.':nk<=0?'Itt már gyenge aktivitásnál is látszhat.':`Itt nagyjából ${Math.ceil(nk)}-${'36 8'.includes(Math.ceil(nk))?'tól':'től'} látszhat.`;weather();
   const today=day(Date.now()-12*H),ns=nights();
   $('nights').innerHTML=ns.length?ns.map(([d,hs],i)=>{const b=best(hs),name=d===today?'Ma éjjel':i<2&&d===day(Date.now()+12*H)?(hr(Date.now())<12?'Ma este':'Holnap este'):fmt(hs[0].t,{weekday:'long'}).replace(/^./,x=>x.toUpperCase())+' este';
     return`<div><p><b>${name}: ${WORD[b.l].toLowerCase()}</b></p><p class="dim">${b.l?`Legjobb: ${hm(b.a)}–${hm(b.z)}`:'Nem érdemes külön fennmaradni.'}</p><div class="bars" aria-hidden="true">${hs.map(h=>`<i style="height:${Math.max(6,h.s*100)}%;background:var(--l${h.l})"></i>`).join('')}</div><div class="hrs" aria-hidden="true">${hs.map(h=>`<span>${hr(h.t)%3?'':hr(h.t)}</span>`).join('')}</div></div>`}).join(''):'<p class="dim">Most nincs előrejelzés: nincs friss adat, vagy nem lesz elég sötét.</p>';
@@ -102,13 +149,13 @@ function shot(){const c=cam,u=CAM[c]+'t='+Math.floor(Date.now()/6e4);if(u===show
   i.onerror=()=>{if(c!==cam)return;if(shown.startsWith(CAM[c])){$('age').className='old';return}$('img').hidden=true;$('age').hidden=true;$('none').hidden=false;$('none').textContent='Ez a kamera most nem elérhető.'};i.src=u}
 $('tabs').onclick=e=>{const c=e.target.dataset.c;if(!c)return;cam=c;for(const b of $('tabs').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b.dataset.c===c);$('img').hidden=true;$('age').hidden=true;$('none').hidden=false;$('none').textContent='A kamera képe még töltődik…';shown='';shot()};
 $('vbtn').onclick=()=>{$('vid').innerHTML='<iframe id="yt" title="Élő sarkifény-kamera, Tromsø" src="https://www.youtube.com/embed/jnOzc1or-oE?autoplay=1&mute=1&playsinline=1" allow="autoplay;fullscreen;encrypted-media;picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'};
-let busy=false;
-async function load(){if(document.hidden)return;shot();if(busy)return;busy=true;
+let busy=false,again=false;
+async function load(){if(document.hidden)return;if(P!==BG)locate(false);if(!$('camera').hidden)shot();if(busy){again=true;return}busy=true;again=false;const p=P;
   const ks=['kpNow','bz','speed','kpFc','weather'];
-  const ok=await Promise.all(ks.map(get));S=state();draw();
+  const ok=await Promise.all(ks.map(k=>get(k,p)));S=state();draw();
   if(!ok.some(Boolean))$('upd').textContent='Nincs kapcsolat. Próbáld újra később.';
-  if(await get('oval')&&ok.some(Boolean)){S=state();draw()} // big file, so it comes last
-  busy=false}
+  if(await get('oval',p)&&ok.some(Boolean)){S=state();draw()} // big file, so it comes last
+  busy=false;if(again)load()}
 if(D.kpNow){S=state();draw()}
 // ---------- notifications ----------
 // The key pair is made on this phone. The code holds the subscription and the key, and is stored only as a GitHub secret.
@@ -139,5 +186,7 @@ $('pon').onclick=async()=>{$('pon').disabled=true;try{
 $('pcopy').onclick=async()=>{const t=$('pcode');try{await navigator.clipboard.writeText(t.value)}catch{t.focus();t.select();document.execCommand('copy')}$('pcopy').textContent='Másolva';setTimeout(()=>$('pcopy').textContent='Kód másolása',2000)};
 $('poff').onclick=async()=>{try{await(await(await sw)?.pushManager.getSubscription())?.unsubscribe();try{localStorage.removeItem(KEY)}catch{}ui(null);say('Kikapcsolva. Nem jön több értesítés.')}catch(e){console.warn(e);say('Nem sikerült kikapcsolni. Próbáld újra.')}};
 pinit().catch(console.warn);
-load();setInterval(load,60e3);document.addEventListener('visibilitychange',load);addEventListener('online',load);
+// first visit: ask for the position once; later: open on the last choice
+if(mode==='itt'&&ME)choose(ME,false);else{if(mode!=='bergen'){ME=null;locate(true)}else if(ME)$('here').textContent='Itt: '+ME.name;load()}
+setInterval(load,60e3);document.addEventListener('visibilitychange',load);addEventListener('online',load);
 }</script></body></html>
