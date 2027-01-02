@@ -31,6 +31,12 @@ const at = (list, t, maxGap) => { // latest entry that started at or before t
   let r = null; for (const x of list || []) if (x.t <= t) r = x; else break;
   return r && t - r.t < maxGap ? r : null;
 };
+// NOAA's file can lack the current day for a while after midnight UTC: bridge such a gap from both sides.
+const kpAt = (list, t) => {
+  const x = at(list, t, 3 * H); if (x) return x;
+  let a = null, b = null; for (const y of list || []) if (y.t <= t) a = y; else { b = y; break; }
+  return a && b && b.t - a.t <= 36 * H ? { t, v: a.v + (b.v - a.v) * (t - a.t) / (b.t - a.t) } : null;
+};
 const level = s => s >= .55 ? 3 : s >= .4 ? 2 : s >= .12 ? 1 : 0;
 
 
@@ -41,10 +47,10 @@ const sources=(p=BERGEN)=>{const la0=Math.floor(p.lat),lo0=Math.round(p.lon);ret
   kpFc:[SW+'products/noaa-planetary-k-index-forecast.json',6e5,d=>d.map(x=>({t:utc(x.time_tag),v:num(x.kp)}))],
   weather:[`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${p.lat.toFixed(2)}&lon=${p.lon.toFixed(2)}`,18e5,d=>d.properties.timeseries.map(({time,data:{instant:{details:i},next_1_hours:a,next_6_hours:b}})=>({t:utc(time),c:num(i.cloud_area_fraction),temp:i.air_temperature,w:i.wind_speed,sym:(a||b)?.summary?.symbol_code,mm:a?.details?.precipitation_amount??null}))],
   oval:[SW+'json/ovation_aurora_latest.json',6e5,d=>{let over=0,north=0;for(const[lo,la,v]of d.coordinates)if(Math.abs((lo-lo0+540)%360-180)<=3){if(la===la0)over=Math.max(over,v);if(la>la0&&la<=la0+4)north=Math.max(north,v)}return{t:utc(d['Forecast Time']),over,north}}]}};
-function state(D,p=BERGEN,now=Date.now()){const freshD=(k,ms)=>{const d=D[k]?.d;return d&&now-d.t<ms?d:null};const kp=freshD('kpNow',27e5),bz=freshD('bz',27e5),sp=freshD('speed',27e5),ov=freshD('oval',2*H),wx=D.weather?.d,fc=D.kpFc?.d,w=at(wx,now,7*H),kpv=kp?.v??at(fc,now,3*H)?.v??null;
+function state(D,p=BERGEN,now=Date.now()){const freshD=(k,ms)=>{const d=D[k]?.d;return d&&now-d.t<ms?d:null};const kp=freshD('kpNow',27e5),bz=freshD('bz',27e5),sp=freshD('speed',27e5),ov=freshD('oval',2*H),wx=D.weather?.d,fc=D.kpFc?.d,w=at(wx,now,7*H),kpv=kp?.v??kpAt(fc,now)?.v??null;
   let act=null;if(kpv!=null){act=score(kpv,p);if(ov)act=act*.6+clamp(Math.max(ov.over*1.5,ov.north)/40)*.4;if(bz)act=clamp(act+(bz.v<=-10?.2:bz.v<=-5?.1:0))}
   const dk=dark(now,p),sc=act==null||!w?null:act*clear(w.c)*dk,hours=[];
-  for(let t=Math.floor(now/H)*H,i=0;i<60;i++,t+=H){const k=at(fc,t,3*H),c=at(wx,t,7*H);if(!k||!c)continue;const d=dark(t+H/2,p),s=i===0&&sc!=null?sc:score(k.v,p)*clear(c.c)*d;hours.push({t,d:d>0,s,l:level(s)})}
+  for(let t=Math.floor(now/H)*H,i=0;i<60;i++,t+=H){const k=kpAt(fc,t),c=at(wx,t,7*H);if(!k||!c)continue;const d=dark(t+H/2,p),s=i===0&&sc!=null?sc:score(k.v,p)*clear(c.c)*d;hours.push({t,d:d>0,s,l:level(s)})}
   return{now,act:act==null?null:level(act),dark:dk>0,level:sc==null?null:level(sc),kp:kpv,bz:bz?.v??null,speed:sp?.v??null,cloud:w?.c??null,wx:w,next:(wx||[]).filter(x=>x.t>now-H&&x.t<now+12*H),dataAt:kp?.t??null,hours}}
 globalThis.Sarki={BERGEN,sources,state,sunAlt,needKp};
 }

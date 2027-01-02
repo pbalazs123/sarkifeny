@@ -1,6 +1,6 @@
 // On every release, raise <meta name="version"> in index.html: open pages then reload themselves.
 // Notifications + the page shell when offline. Live data and cameras are never cached here.
-const CACHE = 'sarkifeny-3', SHELL = ['./', 'core.js?v=2', 'icon.png', 'manifest.json'];
+const CACHE = 'sarkifeny-4', SHELL = ['./', 'core.js?v=3', 'icon.png', 'manifest.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('sarkifeny-') && k !== CACHE) await caches.delete(k);

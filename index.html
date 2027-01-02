@@ -2,14 +2,15 @@
 <html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sarki fény Bergen</title>
-<meta name="version" content="9">
+<meta name="version" content="10">
 <meta name="theme-color" content="#07131f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sarki fény"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" href="core.js?v=2" as="script"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="preload" href="core.js?v=3" as="script"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <style>
 :root{color-scheme:dark;--bg:#07131f;--ink:#f1f6f5;--dim:#a9bcc4;--band:#0e2231;--go:#62e6a7;--l0:#35505f;--l1:#5f93a5;--l2:#9ddc9a;--l3:#62e6a7}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:9}
 main{max-width:720px;margin:auto}
 section{padding:26px 18px}
 h1{font-size:clamp(34px,10vw,52px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
@@ -28,7 +29,7 @@ button:disabled{opacity:.45}
 .row{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 0}
 #verdict[data-l="3"],#verdict[data-l="2"]{background:var(--go);color:#062015}
 #verdict[data-l="3"] .dim,#verdict[data-l="2"] .dim{color:#0c3b28}
-#places{padding-block:calc(12px + env(safe-area-inset-top)) 12px}
+#places{padding-block:12px}
 #wx{padding:12px 18px;display:flex;gap:12px;align-items:center}#wi{flex:none;width:60px;height:60px}#wi svg{display:block;width:100%;height:100%}#wt{font-size:38px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}#ws{font-size:19px;color:var(--dim)}
 #why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:4px}
 #why b{display:block;font-size:19px;line-height:1.2}
@@ -56,7 +57,7 @@ details p{padding:8px 0;color:var(--dim)}
 <details><summary>Hogyan nézzem?</summary><p>Nézz észak felé, sötét helyről, ahol nincs utcai lámpa. Várj 10 percet, amíg a szemed megszokja a sötétet. A sarki fény gyakran csak halvány, szürkészöld sáv az ég alján. A telefon éjszakai módja többet lát, mint a szemed.</p></details>
 <details><summary>Mit jelentenek a számok?</summary><p id="nums"></p><p>A Kp 0-tól 9-ig mutatja a sarki fény erejét. <span id="need"></span> Ha a Bz erősen mínuszos, hamarosan erősödhet.</p></details>
 <p class="dim" style="border-top:1px solid #24404f;padding-top:12px">A helyed csak a telefonodon tárolódik. Kerekítve elküldjük az időjárás-szolgálatnak (MET Norway) és a városnév-keresőnek (BigDataCloud). Adatok: NOAA SWPC, MET Norway. Képek: yr.no, Norsk Luftambulanse, Windy, Országos Meteorológiai Szolgálat.</p></section>
-</main><script src="core.js?v=2"></script><script>{
+</main><script src="core.js?v=3"></script><script>{
 let S=null,cam='',shown='';
 const $=i=>document.getElementById(i),BG={...Sarki.BERGEN,name:'Bergen'};
 let P=BG,TZ='Europe/Oslo';
@@ -173,7 +174,7 @@ const SITES=[
   ['Miskolc',48.1,20.78,{'Miskolc':W(1676149344)}]].map(([name,lat,lon,cams])=>({name,lat,lon,cams}));
 let site=null,CAM={};
 function cameras(){const n=SITES.map(x=>[km(P,x),x]).sort((a,b)=>a[0]-b[0])[0],t=n[0]<=40?n[1]:null;if(t===site)return;site=t;
-  $('camera').hidden=!t;if(!t)return;CAM=t.cams;const k=Object.keys(CAM);$('tabs').hidden=k.length<2;
+  $('camera').hidden=!t;CAM=t?t.cams:{};if(!t)return;const k=Object.keys(CAM);$('tabs').hidden=k.length<2;
   $('tabs').innerHTML=k.map(x=>`<button data-c="${x}">${x}</button>`).join('');$('img').alt='Kamerakép: '+t.name;pick(k[0])}
 function pick(c){cam=c;for(const b of $('tabs').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b.dataset.c===c);$('img').hidden=true;$('age').hidden=true;$('none').hidden=false;$('none').textContent='A kamera képe még töltődik…';shown='';shot()}
 function shot(){const c=cam;if(!CAM[c])return;const g0=CAM,u=CAM[c]+'t='+Math.floor(Date.now()/6e4);if(u===shown)return;const i=new Image();i.referrerPolicy='no-referrer';
