@@ -2,7 +2,7 @@
 <html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sarki fény Bergen</title>
-<meta name="version" content="7">
+<meta name="version" content="8">
 <meta name="theme-color" content="#07131f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sarki fény"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="core.js?v=2" as="script"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
@@ -45,7 +45,7 @@ details p{padding:8px 0;color:var(--dim)}
 <section id="verdict" aria-live="polite"><h1 id="big">Betöltés…</h1><p id="sub"></p><p class="dim" id="upd" style="margin-top:10px"></p></section>
 <section class="band" id="wx"><span id="wi" role="img"></span><b id="wt">–</b><span id="ws"></span></section>
 <div id="camera"><div id="cam"><div id="none">A kamera képe még töltődik…</div><img id="img" referrerpolicy="no-referrer" alt="Kamerakép Bergenből" hidden><p id="age" hidden></p></div>
-<div class="row" id="tabs"><button data-c="eszak" aria-pressed="true">Észak</button><button data-c="eszakkelet" aria-pressed="false">Északkelet</button><button data-c="vagen" aria-pressed="false">Kikötő</button></div></div>
+<div class="row" id="tabs"></div></div>
 <section><h2>Miért?</h2><div id="why"></div></section>
 <section class="band"><h2>Mikor érdemes nézni?</h2><div id="nights"></div><p class="dim" style="margin-top:14px">Minél magasabb az oszlop, annál jobb az esély. Becslés, nem garancia.</p></section>
 <section id="push"><h2>Értesítés a telefonodra</h2><p class="dim" id="pmsg">Szólunk, ha Bergenben érdemes kinézni. Egy este legfeljebb kétszer.</p>
@@ -55,9 +55,9 @@ details p{padding:8px 0;color:var(--dim)}
 <section class="band"><h2>Jó tudni</h2>
 <details><summary>Hogyan nézzem?</summary><p>Nézz észak felé, sötét helyről, ahol nincs utcai lámpa. Várj 10 percet, amíg a szemed megszokja a sötétet. A sarki fény gyakran csak halvány, szürkészöld sáv az ég alján. A telefon éjszakai módja többet lát, mint a szemed.</p></details>
 <details><summary>Mit jelentenek a számok?</summary><p id="nums"></p><p>A Kp 0-tól 9-ig mutatja a sarki fény erejét. <span id="need"></span> Ha a Bz erősen mínuszos, hamarosan erősödhet.</p></details>
-<p class="dim" style="border-top:1px solid #24404f;padding-top:12px">A helyed csak a telefonodon tárolódik. Kerekítve elküldjük az időjárás-szolgálatnak (MET Norway) és a városnév-keresőnek (BigDataCloud). Adatok: NOAA SWPC, MET Norway. Képek: yr.no, Norsk Luftambulanse, Windy.</p></section>
+<p class="dim" style="border-top:1px solid #24404f;padding-top:12px">A helyed csak a telefonodon tárolódik. Kerekítve elküldjük az időjárás-szolgálatnak (MET Norway) és a városnév-keresőnek (BigDataCloud). Adatok: NOAA SWPC, MET Norway. Képek: yr.no, Norsk Luftambulanse, Windy, Országos Meteorológiai Szolgálat.</p></section>
 </main><script src="core.js?v=2"></script><script>{
-let S=null,cam='eszak',shown='';
+let S=null,cam='',shown='';
 const $=i=>document.getElementById(i),BG={...Sarki.BERGEN,name:'Bergen'};
 let P=BG,TZ='Europe/Oslo';
 const fmt=(t,o)=>new Intl.DateTimeFormat('hu-HU',{timeZone:TZ,...o}).format(t);
@@ -79,8 +79,8 @@ async function get(k,p){const[u,every,parse]=Sarki.sources(p)[k],id=key(k,p);if(
 const km=(a,b)=>{const r=Math.PI/180;return 6371*Math.hypot((a.lat-b.lat)*r,(a.lon-b.lon)*r*Math.cos((a.lat+b.lat)/2*r))};
 let ME=LS.get('sarkifeny-hely'),locAt=0;const mode=LS.get('sarkifeny-mod');
 function choose(p,save=true){P=p;const me=p!==BG,far=km(p,BG)>40;TZ=me?undefined:'Europe/Oslo';
-  $('here').textContent=ME?'Itt: '+ME.name:'Saját helyem';$('here').setAttribute('aria-pressed',me);$('bergen').setAttribute('aria-pressed',!me);
-  $('bergen').hidden=me&&!far;$('camera').hidden=far;if(save)LS.set('sarkifeny-mod',me?'itt':'bergen');S=state();draw();load()}
+  $('here').textContent=ME?ME.name:'Saját helyem';$('here').setAttribute('aria-pressed',me);$('bergen').setAttribute('aria-pressed',!me);
+  $('places').hidden=me&&!far;cameras();if(save)LS.set('sarkifeny-mod',me?'itt':'bergen');S=state();draw();load()}
 function locate(ask){if(!navigator.geolocation)return ask&&($('upd').textContent='Ez a böngésző nem tudja megadni a helyedet.');
   if(!ask&&Date.now()-locAt<6e5)return;locAt=Date.now();if(ask&&!ME)$('here').textContent='Keresem…';
   navigator.geolocation.getCurrentPosition(async({coords:c})=>{
@@ -89,8 +89,8 @@ function locate(ask){if(!navigator.geolocation)return ask&&($('upd').textContent
     const wasHere=P!==BG;ME=n;if(ask||wasHere)choose(ME);
     try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${n.lat}&longitude=${n.lon}&localityLanguage=hu`,{signal:AbortSignal.timeout(8000)});
       if(r.ok){const g=await r.json();n.name=g.city||g.locality||g.principalSubdivision||n.name}}catch(e){console.warn(e)}
-    if(ME!==n)return;LS.set('sarkifeny-hely',n);$('here').textContent='Itt: '+n.name;if(P===n)draw()
-  },e=>{locAt=0;$('here').textContent=ME?'Itt: '+ME.name:'Saját helyem';
+    if(ME!==n)return;LS.set('sarkifeny-hely',n);$('here').textContent=n.name;if(P===n)draw()
+  },e=>{locAt=0;$('here').textContent=ME?ME.name:'Saját helyem';
     if(e.code===1&&!ME)LS.set('sarkifeny-mod','bergen');
     if(ask)$('upd').textContent=e.code===1?'A helyed nincs engedélyezve. A telefon beállításaiban tudod bekapcsolni.':'Most nem sikerült megtalálni a helyedet. Próbáld újra.'},
   {enableHighAccuracy:false,maximumAge:0,timeout:12e3})}
@@ -156,11 +156,32 @@ function draw(){
 }
 function fresh(){$('upd').textContent=S.dataAt?`Mérés ideje: ${hm(S.dataAt)} · percenként frissül`:'Percenként frissül'}
 // ---------- cameras: load new picture in the background, then swap ----------
-const CAM={eszak:'https://www.yr.no/webcams/1/1200/enbg/1.jpg?',eszakkelet:'https://www.yr.no/webcams/1/1200/enbg/2.jpg?',vagen:'https://www.yr.no/webcams/8/1200/1628086074.jpg?v=2&'};
-function shot(){const c=cam,u=CAM[c]+'t='+Math.floor(Date.now()/6e4);if(u===shown)return;const i=new Image();i.referrerPolicy='no-referrer';
-  i.onload=()=>{if(c!==cam)return;shown=u;const g=$('img');g.src=u;g.hidden=false;$('none').hidden=true;const a=$('age');a.hidden=false;a.className='';a.textContent='Betöltve: '+hm(Date.now())};
-  i.onerror=()=>{if(c!==cam)return;if(shown.startsWith(CAM[c])){$('age').className='old';return}$('img').hidden=true;$('age').hidden=true;$('none').hidden=false;$('none').textContent='Ez a kamera most nem elérhető.'};i.src=u}
-$('tabs').onclick=e=>{const c=e.target.dataset.c;if(!c)return;cam=c;for(const b of $('tabs').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b.dataset.c===c);$('img').hidden=true;$('age').hidden=true;$('none').hidden=false;$('none').textContent='A kamera képe még töltődik…';shown='';shot()};
+// Nearest place within 40 km is used. L: Norsk Luftambulanse, W: Windy and the Hungarian weather service; all pictures come through yr.no.
+const Y='https://www.yr.no/webcams/',L=x=>Y+'1/1200/'+x+'.jpg?',W=x=>Y+'8/1200/'+x+'.jpg?v=2&';
+const SITES=[
+  ['Bergen',60.39,5.32,{'Észak':L('enbg/1'),'Északkelet':L('enbg/2'),'Kikötő':W(1628086074)}],
+  ['Voss',60.63,6.42,{'Északkelet':L('voss/2'),'Nyugat':L('voss/1')}],
+  ['Stavanger',58.97,5.73,{'Északkelet':L('ullandhaug/3'),'Északnyugat':W(1656509771)}],
+  ['Oslo',59.91,10.75,{'Északnyugat':L('uio/2'),'Kikötő':W(1337867816)}],
+  ['Ålesund',62.47,6.15,{'Észak':W(1498767723),'Nyugat':L('aalesund/2')}],
+  ['Trondheim',63.43,10.4,{'Északkelet':L('entr/2'),'Északnyugat':L('entr/3'),'Hegy, észak':L('vassfjellet/1')}],
+  ['Tromsø',69.65,18.96,{'Észak':L('tromso/1'),'Nyugat':L('tromso/2')}],
+  ['Budapest',47.5,19.04,{'Égbolt':W(1216305611),'Duna':W(1294221464)}],
+  ['Győr',47.69,17.63,{'Győr':W(1637192114)}],
+  ['Siófok',46.9,18.05,{'Siófok':W(1674122248)}],
+  ['Pécs',46.07,18.23,{'Pécs':W(1674124161)}],
+  ['Szeged',46.25,20.15,{'Szeged':W(1636823877)}],
+  ['Debrecen',47.53,21.63,{'Debrecen':W(1620245351)}],
+  ['Miskolc',48.1,20.78,{'Miskolc':W(1676149344)}]].map(([name,lat,lon,cams])=>({name,lat,lon,cams}));
+let site=null,CAM={};
+function cameras(){const n=SITES.map(x=>[km(P,x),x]).sort((a,b)=>a[0]-b[0])[0],t=n[0]<=40?n[1]:null;if(t===site)return;site=t;
+  $('camera').hidden=!t;if(!t)return;CAM=t.cams;const k=Object.keys(CAM);$('tabs').hidden=k.length<2;
+  $('tabs').innerHTML=k.map(x=>`<button data-c="${x}">${x}</button>`).join('');$('img').alt='Kamerakép: '+t.name;pick(k[0])}
+function pick(c){cam=c;for(const b of $('tabs').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b.dataset.c===c);$('img').hidden=true;$('age').hidden=true;$('none').hidden=false;$('none').textContent='A kamera képe még töltődik…';shown='';shot()}
+function shot(){const c=cam;if(!CAM[c])return;const g0=CAM,u=CAM[c]+'t='+Math.floor(Date.now()/6e4);if(u===shown)return;const i=new Image();i.referrerPolicy='no-referrer';
+  i.onload=()=>{if(c!==cam||CAM!==g0)return;shown=u;const g=$('img');g.src=u;g.hidden=false;$('none').hidden=true;const a=$('age');a.hidden=false;a.className='';a.textContent=site.name+' · Betöltve: '+hm(Date.now())};
+  i.onerror=()=>{if(c!==cam||CAM!==g0)return;if(shown.startsWith(CAM[c])){$('age').className='old';return}$('img').hidden=true;$('age').hidden=true;$('none').hidden=false;$('none').textContent='Ez a kamera most nem elérhető.'};i.src=u}
+$('tabs').onclick=e=>{const c=e.target.dataset.c;if(c)pick(c)};
 let busy=false,again=false;
 async function load(){if(document.hidden)return;if(P!==BG)locate(false);if(!$('camera').hidden)shot();if(busy){again=true;return}busy=true;again=false;const p=P;
   const ks=['kpNow','bz','speed','kpFc','weather'];
@@ -199,7 +220,7 @@ $('pcopy').onclick=async()=>{const t=$('pcode');try{await navigator.clipboard.wr
 $('poff').onclick=async()=>{try{await(await(await sw)?.pushManager.getSubscription())?.unsubscribe();try{localStorage.removeItem(KEY)}catch{}ui(null);say('Kikapcsolva. Nem jön több értesítés.')}catch(e){console.warn(e);say('Nem sikerült kikapcsolni. Próbáld újra.')}};
 pinit().catch(console.warn);
 // first visit: ask for the position once; later: open on the last choice
-if(mode==='itt'&&ME)choose(ME,false);else{if(mode!=='bergen'){ME=null;locate(true)}else if(ME)$('here').textContent='Itt: '+ME.name;load()}
+if(mode==='itt'&&ME)choose(ME,false);else{cameras();if(mode!=='bergen'){ME=null;locate(true)}else if(ME)$('here').textContent=ME.name;load()}
 // ---------- self-update: reload once when a newer version is published ----------
 const VER=document.querySelector('meta[name=version]').content;let verAt=0;
 async function update(){if(document.hidden||Date.now()-verAt<3e5)return;verAt=Date.now();
