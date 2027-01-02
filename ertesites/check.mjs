@@ -37,7 +37,12 @@ async function decide() {
   let last = {}; try { last = JSON.parse(readFileSync(STATE, 'utf8')); } catch {}
   const sent = last.night === night ? last.level : 0;
   const need = hour < 12 ? 3 : 2;                       // after midnight: only when very good
-  if (s.level == null || s.level < need || s.level <= sent) return null;
+  if (s.level == null || s.level < need || s.level <= sent) {
+    // KP rule, for phones whose code has k: once a night, only before midnight, even under clouds.
+    if (s.kp == null || hour < 12 || last.night === night) return null;
+    const c = s.cloud == null ? '' : s.cloud < 60 ? ' Nézz észak felé, sötét helyről.' : ' Most felhős az ég, figyeld a réseket.';
+    return { kp: s.kp, title: 'A KP-index elérte a 4-et', body: `Most ${s.kp.toFixed(1).replace('.', ',')}. Bergenben látszhat a sarki fény.${c}`, save: { night, level: 0 } };
+  }
   return {
     title: s.level === 3 ? 'Menj ki most!' : 'Érdemes kinézni!',
     body: s.level === 3 ? 'Nagyon jó esély van sarki fényre. Nézz észak felé, sötét helyről.' : 'Jó esély van sarki fényre. Nézz észak felé, sötét helyről.',
@@ -49,7 +54,8 @@ const msg = await decide();
 if (!msg) console.log('No alert.');
 else {
   let ok = 0;
-  for (const [i, p] of phones.entries()) {
+  const to = msg.kp == null ? phones : phones.filter(p => p.k && msg.kp >= p.k);
+  for (const [i, p] of to.entries()) {
     try {
       await webpush.sendNotification(p.s, JSON.stringify({ title: msg.title, body: msg.body }), {
         vapidDetails: { subject: PAGE, publicKey: p.p, privateKey: p.d }, TTL: 3600, urgency: 'high', topic: 'sarkifeny', timeout: 20000,
@@ -61,6 +67,6 @@ else {
       process.exitCode = 1;                             // GitHub emails the owner about a failed run
     }
   }
-  console.log(`Sent to ${ok} of ${phones.length}.`);
+  console.log(`Sent to ${ok} of ${to.length}.`);
   if (ok && msg.save) { writeFileSync(STATE, JSON.stringify(msg.save)); out('sent', 'true'); }
 }

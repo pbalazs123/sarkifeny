@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@theme {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-night: #050814;
+  --color-deep: #0B1026;
+  --color-emerald: #00FF9D;
+  --color-violet: #9D4EDD;
+  --color-cyan: #00B4D8;
+  --color-ink: #EEF3FF;
+  --color-mute: #A3AECB;
+  --color-warn: #FFC96B;
+}
+@layer base {
+  html { color-scheme: dark; background: var(--color-night); scrollbar-width: none; scroll-padding-top: calc(72px + env(safe-area-inset-top)); }
+  html::-webkit-scrollbar { display: none; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { background: linear-gradient(#050814, #0B1026 60rem); color: var(--color-ink); font-size: 16px; line-height: 1.5; overflow-x: clip; min-height: 100dvh; }
+  h1, h2, .wide { font-stretch: 118%; }
+  h2 { font-size: 1.5rem; line-height: 1.15; font-weight: 650; letter-spacing: -.01em; }
+  button, summary, [role=switch] { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 2px; }
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+@layer components {
+  .glass { background: color-mix(in srgb, #1b2550 38%, transparent); border: 1px solid #ffffff17; border-radius: 20px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .pill { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1rem; border-radius: 99px; background: #ffffff12; border: 1px solid #ffffff1c; font-weight: 550; white-space: nowrap; }
+  .pill[aria-pressed=true] { background: var(--color-ink); color: var(--color-night); border-color: transparent; }
+  .pill-go { background: var(--color-emerald); color: #04130d; border-color: transparent; box-shadow: 0 0 22px #00ff9d55; }
+  .hide-bar { scrollbar-width: none; } .hide-bar::-webkit-scrollbar { display: none; }
+  .glow { text-shadow: 0 0 34px color-mix(in srgb, var(--color-emerald) 55%, transparent); }
+  .pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--color-ink); border: 3px solid var(--color-violet); pointer-events: none; }
+  .pin::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--color-violet); animation: ping 2s ease-out infinite; }
+  @keyframes ping { to { transform: scale(4); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pin::after { animation: none; transform: scale(1.9); opacity: .6; } }
+}
