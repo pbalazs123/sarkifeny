@@ -7,9 +7,9 @@ const c = (place, region, lat, lon, tz, views, featured) => ({ id: place, place,
 const NO = 'Europe/Oslo', HU = 'Europe/Budapest';
 export const CAMERAS = [
   c('Tromsø', 'Norvégia', 69.65, 18.96, NO, [['Észak', L, 'tromso/1'], ['Nyugat', L, 'tromso/2']], true),
-  c('Abisko', 'Svédország', 68.35, 18.82, 'Europe/Stockholm', [['Falu', W, 1793919717], ['Északnyugat', W, 1676843894]], true),
-  c('Rovaniemi', 'Finnország', 66.5, 25.73, 'Europe/Helsinki', [['Mikulásfalva', W, 1793920091], ['Északkelet', W, 1309097534]], true),
-  c('Reykjavík', 'Izland', 64.15, -21.94, 'Atlantic/Reykjavik', [['Észak', W, 1761662934], ['Nyugat', W, 1761662691]], true),
+  c('Abisko', 'Svédország', 68.35, 18.82, 'Europe/Stockholm', [['Északnyugat', W, 1676843894], ['Teljes égbolt', W, 1793919717]], true),
+  c('Rovaniemi', 'Finnország', 66.5, 25.73, 'Europe/Helsinki', [['Mikulásfalva', W, 1793920091]], true),
+  c('Reykjavík', 'Izland', 64.15, -21.94, 'Atlantic/Reykjavik', [['Észak', W, 1793876543], ['Nyugat', W, 1761662691]], true),
   c('Bergen', 'Norvégia', 60.39, 5.32, NO, [['Észak', L, 'enbg/1'], ['Északkelet', L, 'enbg/2'], ['Kikötő', W, 1628086074]], true),
   c('Voss', 'Norvégia', 60.63, 6.42, NO, [['Északkelet', L, 'voss/2'], ['Nyugat', L, 'voss/1']]),
   c('Stavanger', 'Norvégia', 58.97, 5.73, NO, [['Északkelet', L, 'ullandhaug/3'], ['Északnyugat', W, 1656509771]]),

@@ -40,8 +40,12 @@ const kpAt = (list, t) => {
 const level = s => s >= .55 ? 3 : s >= .4 ? 2 : s >= .12 ? 1 : 0;
 
 
+// NOAA's minute value restarts from 0 every 3 hours and climbs as the period fills up.
+// For the first 90 minutes the end of the previous period still counts, whichever is higher.
+const kpMeasured=d=>{const x=last(d),t=utc(x.time_tag),start=Math.floor(t/(3*H))*3*H;let v=num(x.estimated_kp);
+  if(t-start<1.5*H){const p=d.findLast(y=>utc(y.time_tag)<start);if(p&&start-utc(p.time_tag)<H)v=Math.max(v,num(p.estimated_kp))}return{t,v}};
 const sources=(p=BERGEN)=>{const la0=Math.floor(p.lat),lo0=Math.round(p.lon);return{
-  kpNow:[SW+'json/planetary_k_index_1m.json',55e3,d=>{const x=last(d);return{t:utc(x.time_tag),v:num(x.estimated_kp)}}],
+  kpNow:[SW+'json/planetary_k_index_1m.json',55e3,kpMeasured],
   bz:[SW+'products/summary/solar-wind-mag-field.json',55e3,d=>{const x=last(d);return{t:utc(x.time_tag),v:num(x.bz_gsm)}}],
   speed:[SW+'products/summary/solar-wind-speed.json',55e3,d=>{const x=last(d);return{t:utc(x.time_tag),v:num(x.proton_speed)}}],
   kpFc:[SW+'products/noaa-planetary-k-index-forecast.json',6e5,d=>d.map(x=>({t:utc(x.time_tag),v:num(x.kp)}))],
