@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bell, Camera, ChevronDown, Map, Sparkles } from 'lucide-react';
 import Header, { Position } from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
@@ -27,11 +27,21 @@ export default function App() {
   const { f, offline } = useAurora(place); useUpdate();
   const setPlace = p => { setError(''); set(p); ls.set(HELY, p); };
   const find = async ask => {
-    if (ask) setLocating(true); setError('');
-    try { const p = await locate(), old = ls.get(HELY); if (!ask && !old?.here && old) return; if (old?.here && km(old, p) < 3 && old.name !== 'Saját helyem') { if (ask) setPlace(old); return; } setPlace(p); const n = await nameOf(p); set(c => { if (c !== p) return c; ls.set(HELY, n); return n; }); }
+    if (ask) { setLocating(true); setError(''); }
+    try { const p = await locate(), old = ls.get(HELY); if (!ask && !old?.here && old) return; if (old?.here && km(old, p) < 3 && old.name !== 'Saját helyem') { if (ask) setPlace(old); return; }
+      if (!ask) { const n = await nameOf(p), now = ls.get(HELY); if (!now || now.here) setPlace(n); return; } // quiet move; a town picked meanwhile wins
+      setPlace(p); const n = await nameOf(p); set(c => { if (c !== p) return c; ls.set(HELY, n); return n; }); }
     catch (e) { if (ask) setError(e.message); } finally { setLocating(false); }
   };
-  useEffect(() => { if (place.here) find(false); }, []); // follow the phone only after she has used the button once
+  // Follow the phone only while the page shows her own position: on opening, on every return, and every 10 minutes.
+  const looked = useRef(0);
+  useEffect(() => {
+    if (!place.here) return;
+    const look = wait => { if (document.hidden || Date.now() - looked.current < wait) return; looked.current = Date.now(); find(false); };
+    const back = () => look(6e4); look(6e4);
+    const t = setInterval(() => look(6e5), 6e4); document.addEventListener('visibilitychange', back);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', back); };
+  }, [place.here]);
   return <>
     <Header place={place} setPlace={setPlace} onLocate={() => find(true)} locating={locating} error={error} />
     {DEMO && <p className="bg-warn text-night text-center font-semibold px-4 py-2">Mintaadatokat látsz, nem valódi mérést. <a className="underline" href="./">Élő adatok</a></p>}

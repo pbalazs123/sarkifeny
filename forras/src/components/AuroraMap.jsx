@@ -33,12 +33,22 @@ export default function AuroraMap({ place }) {
     const taken = [], own = pr([place.lon, place.lat]); taken.push([own[0] - 45, own[1] - 10, own[0] + 45, own[1] + 34]);
     for (const p of PLACES) { if (!seen(p.lon, p.lat) || Math.abs(p.lat - place.lat) + Math.abs(p.lon - place.lon) < 2) continue; const [x, y] = pr([p.lon, p.lat]); const b = [x - 4, y - 9, x + 11 + g.measureText(p.name).width, y + 9]; if (taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) continue; taken.push(b); g.fillStyle = '#EEF3FF'; g.beginPath(); g.arc(x, y, 2.5, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#050814'; g.strokeText(p.name, x + 7, y); g.fillText(p.name, x + 7, y); }
   }, [w, h, pr, data, on, place]);
-  const drag = useRef(null), turn = (dx, dy) => setView(v => ({ ...v, lon: ((v.lon - dx / R * 57.3 / Math.cos(v.lat * Math.PI / 180 * .8) + 540) % 360) - 180, lat: Math.max(20, Math.min(88, v.lat + dy / R * 57.3)) })), zoom = k => setView(v => ({ ...v, z: Math.max(.5, Math.min(5, v.z * k)) }));
+  const turn = (dx, dy) => setView(v => ({ ...v, lon: ((v.lon - dx / R * 57.3 / Math.cos(v.lat * Math.PI / 180 * .8) + 540) % 360) - 180, lat: Math.max(20, Math.min(88, v.lat + dy / R * 57.3)) })), zoom = k => setView(v => ({ ...v, z: Math.max(.5, Math.min(5, v.z * k)) }));
+  // One finger turns the map, two fingers zoom it. The page itself never scrolls from here.
+  const fingers = useRef(new Map()), gap = () => { const [a, b] = [...fingers.current.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+  const down = e => { fingers.current.set(e.pointerId, [e.clientX, e.clientY]); e.currentTarget.setPointerCapture(e.pointerId); };
+  const move = e => {
+    const f = fingers.current, was = f.get(e.pointerId); if (!was) return;
+    const two = f.size === 2, before = two && gap(); f.set(e.pointerId, [e.clientX, e.clientY]);
+    if (two) zoom(gap() / before); else if (f.size === 1) turn(e.clientX - was[0], e.clientY - was[1]);
+  };
+  const up = e => fingers.current.delete(e.pointerId);
+  useEffect(() => { const c = cv.current, stop = e => e.cancelable && e.preventDefault(); c.addEventListener('touchmove', stop, { passive: false }); return () => c.removeEventListener('touchmove', stop); }, []); // older iPhones
   const pin = w && seen(place.lon, place.lat) ? pr([place.lon, place.lat]) : null, t = data.oval?.t;
   return <div><div className="flex flex-wrap items-center justify-between gap-3"><h2>Aurora-térkép</h2><div className="flex gap-2"><button className="pill" aria-pressed={on.oval} onClick={() => setOn(o => ({ ...o, oval: !o.oval }))}>Sarki fény</button><button className="pill" aria-pressed={on.cloud} onClick={() => setOn(o => ({ ...o, cloud: !o.cloud }))}>Felhők</button></div></div>
     <div ref={box} className="mt-4 relative glass overflow-hidden">
-      <canvas ref={cv} style={{ width: w, height: h }} role="img" tabIndex={0} aria-label={`Térkép a sarki fény zónájával. Jelölve: ${place.name}. A nyilakkal forgatható.`} className="block touch-pan-y cursor-grab active:cursor-grabbing"
-        onPointerDown={e => { drag.current = [e.clientX, e.clientY]; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={e => { if (!drag.current) return; const [x, y] = drag.current; drag.current = [e.clientX, e.clientY]; turn(e.clientX - x, e.clientY - y); }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+      <canvas ref={cv} style={{ width: w, height: h }} role="img" tabIndex={0} aria-label={`Térkép a sarki fény zónájával. Jelölve: ${place.name}. A nyilakkal forgatható.`} className="block touch-none select-none cursor-grab active:cursor-grabbing"
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onKeyDown={e => { const k = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; if (k) { e.preventDefault(); turn(...k); } }} />
       {pin && <span className="pin" style={{ left: pin[0], top: pin[1] }} />}{pin && <span className="absolute -translate-x-1/2 mt-3 rounded-md bg-night/85 px-2 text-[14px] font-semibold pointer-events-none" style={{ left: pin[0], top: pin[1] }}>{place.name}</span>}
       <div className="absolute right-3 top-3 flex flex-col gap-2">{[[Plus, 'Nagyítás', () => zoom(1.4)], [Minus, 'Kicsinyítés', () => zoom(1 / 1.4)], [Crosshair, 'Ugrás a helyemre', () => setView(home(place))]].map(([I, l, f]) => <button key={l} className="pill px-3! bg-night/70!" aria-label={l} onClick={f}><I size={20} /></button>)}</div>
