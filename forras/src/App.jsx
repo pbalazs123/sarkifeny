@@ -17,34 +17,43 @@ import { locate, nameOf } from './services/geo.js';
 import { DEMO } from './services/live.js';
 import { km, ls } from './lib/format.js';
 const HELY = 'aurorafigyelo-hely';
-function first() {
-  const p = ls.get(HELY); if (p) return p;
-  const old = ls.get('sarkifeny-hely'); // position saved by the previous version
-  return old && ls.get('sarkifeny-mod') === 'itt' ? { ...old, country: '', tz: Intl.DateTimeFormat().resolvedOptions().timeZone, here: true } : BERGEN;
-}
+// Only her own position is remembered. A town picked in the search lasts until she leaves the app.
+const own = () => { const p = ls.get(HELY); return p?.here ? p : null; };
 const NAV = [['most', 'Most', Sparkles], ['terkep', 'Térkép', Map], ['kamerak', 'Kamerák', Camera], ['ertesites', 'Értesítés', Bell]];
 export default function App() {
-  const [place, set] = useState(first), [error, setError] = useState(''), [locating, setLocating] = useState(false), [more, setMore] = useState(false);
+  const [place, set] = useState(() => own() || BERGEN), [error, setError] = useState(''), [locating, setLocating] = useState(false), [more, setMore] = useState(false);
   const { f, offline } = useAurora(place), theme = useTheme(place); useUpdate();
-  const setPlace = p => { setError(''); set(p); ls.set(HELY, p); };
-  const find = async ask => {
+  const shown = useRef(place), picked = useRef(0);
+  const setPlace = p => { shown.current = p; set(p); if (p.here) ls.set(HELY, p); };
+  const pick = p => { picked.current = Date.now(); setError(''); setPlace(p); };
+  // ask: the button. back: the app was opened, so return to her position. follow: she may have moved.
+  const find = async how => {
+    const ask = how === 'ask', from = Date.now(), last = own();
     if (ask) { setLocating(true); setError(''); }
-    try { const p = await locate(), old = ls.get(HELY); if (!ask && !old?.here && old) return; if (old?.here && km(old, p) < 3 && old.name !== 'Saját helyem') { if (ask) setPlace(old); return; }
-      if (!ask) { const n = await nameOf(p), now = ls.get(HELY); if (!now || now.here) setPlace(n); return; } // quiet move; a town picked meanwhile wins
-      setPlace(p); const n = await nameOf(p); set(c => { if (c !== p) return c; ls.set(HELY, n); return n; }); }
-    catch (e) { if (ask) setError(e.message); } finally { setLocating(false); }
+    if (how === 'back' && last && shown.current !== last && !shown.current.here) setPlace(last);
+    try {
+      const p = await locate(), known = last?.cc && km(last, p) < 3 ? last : null;
+      if (ask) setPlace(known || p);
+      const n = known || await nameOf(p);
+      if (picked.current > from || how === 'follow' && !shown.current.here) return; // a town picked meanwhile wins
+      if (shown.current.lat !== n.lat || shown.current.lon !== n.lon || shown.current.name !== n.name || !shown.current.here) setPlace(n); else if (!shown.current.cc && n.cc) setPlace(n);
+    } catch (e) { if (ask) setError(e.message); } finally { if (ask) setLocating(false); }
   };
-  // Follow the phone only while the page shows her own position: on opening, on every return, and every 10 minutes.
-  const looked = useRef(0);
+  const looked = useRef(0), left = useRef(0);
   useEffect(() => {
-    if (!place.here) return;
-    const look = wait => { if (document.hidden || Date.now() - looked.current < wait) return; looked.current = Date.now(); find(false); };
-    const back = () => look(6e4); look(6e4);
-    const t = setInterval(() => look(6e5), 6e4); document.addEventListener('visibilitychange', back);
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', back); };
-  }, [place.here]);
+    const look = how => { looked.current = Date.now(); find(how); };
+    const change = () => {
+      if (document.hidden) { left.current = Date.now(); return; }
+      const away = Date.now() - left.current; // a short look at another app keeps the picked town
+      if (away > 3e5) look('back'); else if (shown.current.here && Date.now() - looked.current > 6e4) look('follow');
+    };
+    look('back');
+    const t = setInterval(() => { if (!document.hidden && shown.current.here && Date.now() - looked.current > 6e5) look('follow'); }, 6e4);
+    document.addEventListener('visibilitychange', change);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', change); };
+  }, []);
   return <>
-    <Header place={place} setPlace={setPlace} onLocate={() => find(true)} locating={locating} error={error} />
+    <Header place={place} setPlace={pick} onLocate={() => find('ask')} locating={locating} error={error} />
     {DEMO && <p className="bg-warn text-night text-center font-semibold px-4 py-2">Mintaadatokat látsz, nem valódi mérést. <a className="underline" href="./">Élő adatok</a></p>}
     <main className="pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-16">
       <Hero f={f} place={place} offline={offline} theme={theme} />
