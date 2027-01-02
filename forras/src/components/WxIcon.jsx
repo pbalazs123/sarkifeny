@@ -9,5 +9,5 @@ export function sky(h) {
 }
 export default function WxIcon({ h, place, className }) {
   const [label, I0] = sky(h), day = S.sunAlt(h.t, place) > -.83, I = I0 || (h.c < 25 ? (day ? Sun : Moon) : h.c < 70 ? (day ? CloudSun : CloudMoon) : Cloud);
-  return <I className={className} strokeWidth={1.6} role="img" aria-label={label} color={I === Sun || I === Moon ? '#FFE08A' : '#DCE6FF'} />;
+  return <I className={className} strokeWidth={1.6} role="img" aria-label={label} color={I === Sun || I === Moon ? 'var(--sun)' : 'var(--wx)'} />;
 }

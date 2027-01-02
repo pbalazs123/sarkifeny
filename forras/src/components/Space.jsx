@@ -1,7 +1,8 @@
 import { Gauge, Magnet, Wind } from 'lucide-react';
 import { dayHm, num } from '../lib/format.js';
 // KP colour band: cyan (calm) to emerald (active) to violet (storm).
-export const kpColor = k => ['#1E6E8C', '#0091B5', '#00B4D8', '#00CDBE', '#00E6AE', '#00FF9D', '#6FA9BE', '#8878CC', '#9D4EDD'][Math.min(8, Math.max(0, Math.ceil(k) - 1))];
+const dim = c => `color-mix(in srgb, ${c}, #001b33 var(--dim))`; // deeper on the light page
+export const kpColor = k => dim(['#1E6E8C', '#0091B5', '#00B4D8', '#00CDBE', '#00E6AE', '#00FF9D', '#6FA9BE', '#8878CC', '#9D4EDD'][Math.min(8, Math.max(0, Math.ceil(k) - 1))]);
 const Card = ({ icon: I, title, children }) => <div className="glass p-5"><h3 className="flex items-center gap-2 text-mute"><I size={18} />{title}</h3>{children}</div>;
 const Big = ({ v, unit }) => <p className="mt-1 wide text-4xl font-bold tnum">{v}{unit && <span className="ml-1.5 text-lg font-medium text-mute">{unit}</span>}</p>;
 function Scale({ min, max, v, marks, bg }) {
@@ -19,10 +20,10 @@ export default function SolarWind({ f }) {
   const bz = f.bz, sp = f.speed;
   return <div className="grid gap-4 md:grid-cols-2">
     <Card icon={Wind} title="Napszél sebessége"><Big v={sp == null ? '–' : num(sp)} unit="km/s" />
-      <Scale min={250} max={850} v={sp} marks={['250', '450', '650', '850']} bg="linear-gradient(90deg,#1E6E8C,#00FF9D 55%,#9D4EDD)" />
+      <Scale min={250} max={850} v={sp} marks={['250', '450', '650', '850']} bg={`linear-gradient(90deg,${dim('#1E6E8C')},${dim('#00FF9D')} 55%,${dim('#9D4EDD')})`} />
       <p className="mt-3 text-[15px]">{sp == null ? 'Nincs friss adat.' : sp < 400 ? 'Lassú, ez keveset segít.' : sp < 550 ? 'Kicsit gyorsabb az átlagosnál.' : 'Gyors, ez erősíti a sarki fényt.'}</p></Card>
     <Card icon={Magnet} title="Bolygóközi mágneses tér (IMF Bz)"><Big v={bz == null ? '–' : num(bz, Number.isInteger(bz) ? 0 : 1)} unit="nT" />
-      <Scale min={-20} max={20} v={bz} marks={['−20 dél', '0', 'észak +20']} bg="linear-gradient(90deg,#00FF9D,#3b4468 50%,#3b4468)" />
+      <Scale min={-20} max={20} v={bz} marks={['−20 dél', '0', 'észak +20']} bg={`linear-gradient(90deg,${dim('#00FF9D')},var(--color-track) 50%,var(--color-track))`} />
       <p className="mt-3 text-[15px]">{bz == null ? 'Nincs friss adat.' : bz <= -5 ? 'Erősen déli irányú. Ez kedvez a sarki fénynek.' : bz < 0 ? 'Enyhén déli irányú, ez kicsit segít.' : bz === 0 ? 'Semleges irányú.' : 'Északi irányú, ez most gyengíti a sarki fényt.'}</p></Card>
   </div>;
 }

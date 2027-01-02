@@ -22,6 +22,5 @@ export default function Curtain({ power }) {
   }, []);
   return <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
     <canvas ref={ref} className="absolute inset-x-0 top-0 w-full h-full blur-[6px]" />
-    <svg viewBox="0 0 1200 160" preserveAspectRatio="none" className="absolute bottom-0 w-full h-24 sm:h-32"><path fill="#0a1230" d="M0 160V92l90-34 70 30 120-62 95 54 80-28 130 58 110-74 125 66 90-34 120 48 90-40 80 26v58z" /><path fill="#050814" d="M0 160v-38l140-22 150 30 160-34 190 36 170-30 180 28 210-24v54z" /></svg>
   </div>;
 }

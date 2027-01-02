@@ -13,7 +13,7 @@ function Shot({ view, size, alt, cls, onState }) { // swaps only when the new pi
     i.onload = () => { set({ u, v: view }); setBad(false); onState?.(Date.now()); }; i.onerror = () => { setBad(true); onState?.(null); }; i.src = u;
   }, [view]);
   const ok = src?.v === view;
-  return <div className={`relative bg-night ${cls}`}>{ok ? <img src={src.u} alt={alt} referrerPolicy="no-referrer" className="size-full object-cover" /> : <div className="size-full grid place-items-center text-mute bg-linear-to-b from-deep to-[#123]">{bad ? <span className="flex flex-col items-center gap-2"><ImageOff />{DEMO ? 'Mintakép helye' : 'A kamera most nem elérhető'}</span> : 'A kép töltődik…'}</div>}</div>;
+  return <div className={`relative bg-night ${cls}`}>{ok ? <img src={src.u} alt={alt} referrerPolicy="no-referrer" className="size-full object-cover" /> : <div className="size-full grid place-items-center text-mute bg-linear-to-b from-deep to-track/40">{bad ? <span className="flex flex-col items-center gap-2"><ImageOff />{DEMO ? 'Mintakép helye' : 'A kamera most nem elérhető'}</span> : 'A kép töltődik…'}</div>}</div>;
 }
 function Card({ cam, view, open }) {
   const [at, setAt] = useState(null);

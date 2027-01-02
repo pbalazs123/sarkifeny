@@ -1,3 +1,4 @@
+import Sky, { Hills } from './Sky.jsx';
 import Curtain from './Curtain.jsx';
 import { PlaceLine } from './Header.jsx';
 import { S } from '../services/live.js';
@@ -16,10 +17,12 @@ export function verdict(f, place) {
   if (f.level === 1) return ['Kis esély a sarki fényre', 'Talán halványan látszik az ég alján, északon.' + tail()];
   return ['Nem valószínű a sarki fény', (f.act < 1 ? 'Most gyenge a naptevékenység.' : 'Túl felhős az ég, vagy nem elég erős a sarki fény.') + tail()];
 }
-export default function Hero({ f, place, offline }) {
+export default function Hero({ f, place, offline, theme }) {
   const [big, sub] = verdict(f, place), pct = f.score == null || place.lat < 0 ? null : Math.min(95, Math.round(f.score * 100)); // never claims certainty
   return <section id="most" className="relative -mt-px min-h-[400px] sm:min-h-[460px] flex flex-col overflow-hidden">
-    <Curtain power={[.12, .4, .72, 1][f.act ?? 0]} />
+    <Sky place={place} now={f.now} day={theme === 'day'} />
+    {theme === 'night' && f.dark && <Curtain power={[.12, .4, .72, 1][f.act ?? 0]} />}
+    <Hills />
     <div className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-32 sm:pb-40 flex-1 flex flex-col">
       <PlaceLine place={place} f={f} />
       <div className="mt-auto pt-10" aria-live="polite">

@@ -11,12 +11,28 @@
   --color-ink: #EEF3FF;
   --color-mute: #A3AECB;
   --color-warn: #FFC96B;
+  --color-line: #FFFFFF;
+  --color-track: #3B4468;
 }
+/* Daylight, set by lib/useTheme.js while the sun is up at the chosen place. Text pairs keep at least 4.5:1. */
+:root { --glass: color-mix(in srgb, #1b2550 38%, transparent); --page: linear-gradient(#050814, #0B1026 60rem); --dim: 0%; --go-ink: #04130d; --hill1: #0a1230; --hill2: #050814; --lit: #FFF3CF; --moon: #232c52; --sun: #FFE08A; --wx: #DCE6FF; }
+:root[data-theme=day] {
+  --color-night: #F2F7FD; --color-deep: #FFFFFF; --color-emerald: #007A52; --color-violet: #7B2CBF; --color-cyan: #00709A;
+  --color-ink: #0B1A3A; --color-mute: #40506F; --color-warn: #8A4300; --color-line: #0B1A3A; --color-track: #B4C2DA;
+  --glass: color-mix(in srgb, #ffffff 74%, transparent); --page: linear-gradient(#DCEBFA, #F2F7FD 60rem); --dim: 26%; --go-ink: #fff; --hill1: #A9C6E2; --hill2: #DCEBFA; --lit: #F0B429; --moon: #C3CFE4; --sun: #C77700; --wx: #35507D;
+}
+/* The iPhone draws a white clock over the page, so the top bar stays dark blue by day. */
+:root[data-theme=day] .topbar { --color-night: #0F4479; --color-deep: #0F4479; --color-ink: #FFFFFF; --color-mute: #CFE0F2; --color-line: #FFFFFF; --color-emerald: #7CF5C4; --color-cyan: #9BE1FF; --color-warn: #FFD48A; --glass: #0F4479; color: #fff; }
+/* Sunrise and sunset fade the whole page over, map included. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.4s; animation-timing-function: ease-in-out; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 @layer base {
   html { color-scheme: dark; background: var(--color-night); scrollbar-width: none; scroll-padding-top: calc(72px + env(safe-area-inset-top)); }
+  html[data-theme=day] { color-scheme: light; }
   html::-webkit-scrollbar { display: none; }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-  body { background: linear-gradient(#050814, #0B1026 60rem); color: var(--color-ink); font-size: 16px; line-height: 1.5; overflow-x: clip; min-height: 100dvh; }
+  body { background: var(--page); color: var(--color-ink); font-size: 16px; line-height: 1.5; overflow-x: clip; min-height: 100dvh; }
   h1, h2, .wide { font-stretch: 118%; }
   h2 { font-size: 1.5rem; line-height: 1.15; font-weight: 650; letter-spacing: -.01em; }
   button, summary, [role=switch] { cursor: pointer; }
@@ -24,12 +40,13 @@
   .tnum { font-variant-numeric: tabular-nums; }
 }
 @layer components {
-  .glass { background: color-mix(in srgb, #1b2550 38%, transparent); border: 1px solid #ffffff17; border-radius: 20px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  .pill { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1rem; border-radius: 99px; background: #ffffff12; border: 1px solid #ffffff1c; font-weight: 550; white-space: nowrap; }
+  .glass { background: var(--glass); border: 1px solid color-mix(in srgb, var(--color-line) 9%, transparent); border-radius: 20px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .pill { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1rem; border-radius: 99px; background: color-mix(in srgb, var(--color-line) 7%, transparent); border: 1px solid color-mix(in srgb, var(--color-line) 11%, transparent); font-weight: 550; white-space: nowrap; }
   .pill[aria-pressed=true] { background: var(--color-ink); color: var(--color-night); border-color: transparent; }
-  .pill-go { background: var(--color-emerald); color: #04130d; border-color: transparent; box-shadow: 0 0 22px #00ff9d55; }
+  .pill-go { background: var(--color-emerald); color: var(--go-ink); border-color: transparent; box-shadow: 0 0 22px #00ff9d55; }
   .hide-bar { scrollbar-width: none; } .hide-bar::-webkit-scrollbar { display: none; }
   .glow { text-shadow: 0 0 34px color-mix(in srgb, var(--color-emerald) 55%, transparent); }
+  [data-theme=day] .glow { text-shadow: none; }
   .pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--color-ink); border: 3px solid var(--color-violet); pointer-events: none; }
   .pin::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--color-violet); animation: ping 2s ease-out infinite; }
   @keyframes ping { to { transform: scale(4); opacity: 0; } }

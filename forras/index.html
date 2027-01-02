@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="17">
+<meta name="version" content="18">
 <title>AuroraFigyelő</title>
 <meta name="description" content="Sarki fény megfigyelés és előrejelzés a te helyzetedre.">
 <meta name="theme-color" content="#050814">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AuroraFigyelő"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json" vite-ignore><link rel="apple-touch-icon" href="icon.png" vite-ignore><link rel="icon" href="icon.png" vite-ignore>
-<style>html{background:#050814}</style>
+<style>html{background:#050814}html[data-theme=day]{background:#F2F7FD}</style>
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage["aurorafigyelo-tema"])||"night"}catch{}</script>
 </head>
 <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
 </html>

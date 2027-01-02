@@ -10,6 +10,7 @@ import AuroraMap from './components/AuroraMap.jsx';
 import { Alerts } from './components/Alerts.jsx';
 import Tips from './components/Tips.jsx';
 import { useAurora } from './lib/useAurora.js';
+import { useTheme } from './lib/useTheme.js';
 import { useUpdate } from './lib/useUpdate.js';
 import { BERGEN } from './services/places.js';
 import { locate, nameOf } from './services/geo.js';
@@ -24,7 +25,7 @@ function first() {
 const NAV = [['most', 'Most', Sparkles], ['terkep', 'Térkép', Map], ['kamerak', 'Kamerák', Camera], ['ertesites', 'Értesítés', Bell]];
 export default function App() {
   const [place, set] = useState(first), [error, setError] = useState(''), [locating, setLocating] = useState(false), [more, setMore] = useState(false);
-  const { f, offline } = useAurora(place); useUpdate();
+  const { f, offline } = useAurora(place), theme = useTheme(place); useUpdate();
   const setPlace = p => { setError(''); set(p); ls.set(HELY, p); };
   const find = async ask => {
     if (ask) { setLocating(true); setError(''); }
@@ -46,9 +47,9 @@ export default function App() {
     <Header place={place} setPlace={setPlace} onLocate={() => find(true)} locating={locating} error={error} />
     {DEMO && <p className="bg-warn text-night text-center font-semibold px-4 py-2">Mintaadatokat látsz, nem valódi mérést. <a className="underline" href="./">Élő adatok</a></p>}
     <main className="pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-16">
-      <Hero f={f} place={place} offline={offline} />
+      <Hero f={f} place={place} offline={offline} theme={theme} />
       <div className="relative mx-auto max-w-6xl px-4 -mt-20 sm:-mt-24 grid gap-12 *:min-w-0">
-        <section id="terkep"><AuroraMap place={place} /></section>
+        <section id="terkep"><AuroraMap place={place} theme={theme} /></section>
         <Kp f={f} place={place} />
         <section id="kamerak"><Cameras place={place} /></section>
         <Nights f={f} place={place} />
@@ -56,9 +57,9 @@ export default function App() {
         <details className="group" onToggle={e => setMore(e.currentTarget.open)}><summary className="glass px-5 min-h-14 flex items-center justify-between list-none [&::-webkit-details-marker]:hidden text-lg font-semibold">Részletek<ChevronDown className="transition-transform group-open:rotate-180" /></summary>
           {more && <div className="mt-8 grid gap-12 *:min-w-0"><Hourly f={f} place={place} /><Outlook f={f} place={place} /><div><h2 className="mb-4">Időjárás és égbolt</h2><Weather f={f} place={place} /></div><div><h2 className="mb-4">Napszél</h2><SolarWind f={f} /></div><div><h2 className="mb-4">Terepi tippek</h2><div className="grid gap-4 md:grid-cols-2 items-start"><Tips f={f} /></div></div><Position place={place} /></div>}
         </details>
-        <footer className="text-[14px] text-mute border-t border-white/12 pt-5">A helyed csak a telefonodon tárolódik. Kerekítve elküldjük az időjárás-szolgálatnak (MET Norway) és a városnév-keresőnek (BigDataCloud). Adatok: NOAA SWPC, MET Norway, Open-Meteo. Képek: yr.no, Norsk Luftambulanse, Windy, Országos Meteorológiai Szolgálat.</footer>
+        <footer className="text-[14px] text-mute border-t border-line/12 pt-5">A helyed csak a telefonodon tárolódik. Kerekítve elküldjük az időjárás-szolgálatnak (MET Norway) és a városnév-keresőnek (BigDataCloud). Adatok: NOAA SWPC, MET Norway, Open-Meteo. Képek: yr.no, Norsk Luftambulanse, Windy, Országos Meteorológiai Szolgálat.</footer>
       </div>
     </main>
-    <nav aria-label="Fő részek" className="fixed z-20 inset-x-0 bottom-0 md:hidden bg-night/85 backdrop-blur-lg border-t border-white/10 pb-[env(safe-area-inset-bottom)]"><ul className="flex">{NAV.map(([id, l, I]) => <li key={id} className="flex-1"><a href={'#' + id} onClick={e => { e.preventDefault(); id === 'most' ? scrollTo({ top: 0 }) : document.getElementById(id).scrollIntoView(); }} className="flex flex-col items-center justify-center gap-0.5 min-h-15 text-[13px]"><I size={22} />{l}</a></li>)}</ul></nav>
+    <nav aria-label="Fő részek" className="fixed z-20 inset-x-0 bottom-0 md:hidden bg-night/85 backdrop-blur-lg border-t border-line/10 pb-[env(safe-area-inset-bottom)]"><ul className="flex">{NAV.map(([id, l, I]) => <li key={id} className="flex-1"><a href={'#' + id} onClick={e => { e.preventDefault(); id === 'most' ? scrollTo({ top: 0 }) : document.getElementById(id).scrollIntoView(); }} className="flex flex-col items-center justify-center gap-0.5 min-h-15 text-[13px]"><I size={22} />{l}</a></li>)}</ul></nav>
   </>;
 }
