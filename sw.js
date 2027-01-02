@@ -1,6 +1,6 @@
 // On every release, raise <meta name="version"> in forras/index.html and run the build there: open pages then reload themselves.
 // Notifications + the page shell when offline. Live data and cameras are never cached here.
-const CACHE = 'sarkifeny-6', SHELL = ['./', 'icon.png', 'manifest.json'];
+const CACHE = 'sarkifeny-7', SHELL = ['./', 'icon.png', 'manifest.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil((async () => {
   const c = await caches.open(CACHE); await c.addAll(SHELL);
   const html = await (await c.match('./')).text(); // the built script and styles, so the page opens offline

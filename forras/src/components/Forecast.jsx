@@ -30,7 +30,6 @@ export function Outlook({ f, place }) {
   const near = e => { const r = e.currentTarget.getBoundingClientRect(), t = t0 + (e.clientX - r.left - pl) / (w - pl - pr) * (t1 - t0); setAt(Math.max(0, Math.min(hs.length - 1, Math.round((t - t0) / H)))); };
   const key = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); setAt(a => Math.max(0, Math.min(hs.length - 1, (a ?? 0) + d))); } };
   const h = at != null ? hs[at] : null;
-  const days = Object.entries(Object.groupBy(hs.filter(x => x.d), x => fmt(x.t - 12 * H, place.tz, { weekday: 'long' }))).slice(0, 3);
   return <div><div className="flex flex-wrap items-center justify-between gap-3"><h2>3 napos kilátások</h2><div className="flex gap-2 overflow-x-auto hide-bar -mx-4 px-4 sm:m-0 sm:p-0" role="group" aria-label="Mit mutasson a grafikon">{Object.entries(M).map(([k, v]) => <button key={k} className="pill" aria-pressed={m === k} onClick={() => setM(k)}>{v[0]}</button>)}</div></div>
     <div className="mt-4 glass p-3 sm:p-5">
       <div ref={box} className="relative">{w > 0 && <svg width={w} height={ht} tabIndex={0} role="img" aria-label={`${name} a következő 3 napban. A nyilakkal óránként léptethető.`} className="block touch-pan-y select-none" onPointerMove={near} onPointerDown={near} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
@@ -44,6 +43,10 @@ export function Outlook({ f, place }) {
       {h && <div className="absolute top-1 pointer-events-none rounded-xl bg-night border border-white/20 px-3 py-2 text-[14px] whitespace-nowrap" style={X(h.t) > w / 2 ? { right: w - X(h.t) + 12 } : { left: X(h.t) + 12 }}><p className="font-semibold">{fmt(h.t, place.tz, { weekday: 'long' })} {hm(Math.floor(h.t / H) * H, place.tz)}</p><p>Esély: {Math.min(95, Math.round(h.s * 100))}%</p><p>KP-index: {num(h.kp, 1)}</p><p>{deg(h.temp)}, {cloudWord(h.c).toLowerCase()}</p></div>}</div>
       <p className="mt-1 text-[14px] text-mute">{name}{unit && `, ${unit}`}. Vízszintesen: óra. A sötétebb sáv az éjszaka.</p>
     </div>
-    <ul className="mt-4 grid gap-3 sm:grid-cols-3">{days.map(([d, x]) => { const b = x.reduce((a, y) => y.s > a.s ? y : a); return <li key={d} className="glass px-5 py-4 flex sm:block items-baseline justify-between gap-3"><p>{d === fmt(f.now - 12 * H, place.tz, { weekday: 'long' }) ? 'Ma' : d.replace(/^./, c => c.toUpperCase())} éjszaka</p><p className="wide text-2xl font-bold tnum sm:mt-1">{Math.min(95, Math.round(b.s * 100))}%</p><p className="text-mute text-[15px]">{b.s >= .12 ? `${hm(Math.floor(b.t / H) * H, place.tz)} körül a legjobb` : 'Nem valószínű'}</p></li>; })}</ul>
   </div>;
+}
+export function Nights({ f, place }) {
+  const days = Object.entries(Object.groupBy(f.hours.filter(x => x.d), x => fmt(x.t - 12 * H, place.tz, { weekday: 'long' }))).slice(0, 3);
+  return <div><h2>Mikor érdemes nézni?</h2>
+    {days.length ? <ul className="mt-4 grid gap-3 sm:grid-cols-3">{days.map(([d, x]) => { const b = x.reduce((a, y) => y.s > a.s ? y : a); return <li key={d} className="glass px-5 py-4 flex sm:block items-baseline justify-between gap-3"><p>{d === fmt(f.now - 12 * H, place.tz, { weekday: 'long' }) ? 'Ma' : d.replace(/^./, c => c.toUpperCase())} éjszaka</p><p className="wide text-2xl font-bold tnum sm:mt-1">{Math.min(95, Math.round(b.s * 100))}%</p><p className="text-mute text-[15px]">{b.s >= .12 ? `${hm(Math.floor(b.t / H) * H, place.tz)} körül a legjobb` : 'Nem valószínű'}</p></li>; })}</ul> : <p className="mt-4 text-mute">Az előrejelzés most nem elérhető, vagy nem lesz elég sötét.</p>}</div>;
 }

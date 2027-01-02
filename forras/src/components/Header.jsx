@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { LocateFixed, LoaderCircle, MapPin, Search } from 'lucide-react';
 import { PLACES } from '../services/places.js';
 import { search, searchLocal } from '../services/geo.js';
-import { coord, num } from '../lib/format.js';
+import WxIcon from './WxIcon.jsx';
+import { coord, deg, num } from '../lib/format.js';
 import { S } from '../services/live.js';
 
 export default function Header({ place, setPlace, onLocate, locating, error }) {
@@ -40,7 +41,7 @@ export default function Header({ place, setPlace, onLocate, locating, error }) {
     {error && <p role="alert" className="mx-auto max-w-6xl px-4 pb-3 text-warn">{error}</p>}
   </header>;
 }
-export function PlaceLine({ place }) {
-  const m = S.mlat(place);
-  return <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5"><span className="inline-flex items-center gap-1.5 text-lg font-semibold"><MapPin size={18} className="text-emerald self-center" />{place.name}</span><span className="text-mute text-[15px] tnum">{coord(place)}</span><span className="text-mute text-[15px] tnum">Mágneses szélesség: {num(Math.abs(m), 1)}°</span></p>;
+export function PlaceLine({ place, f }) {
+  return <div className="flex items-center justify-between gap-3"><p className="inline-flex items-center gap-1.5 text-lg font-semibold"><MapPin size={18} className="text-emerald shrink-0" />{place.name}</p>{f.wx && <p className="inline-flex items-center gap-2 text-2xl font-semibold tnum"><WxIcon h={{ ...f.wx, t: f.now }} place={place} className="size-9" />{deg(f.wx.temp)}</p>}</div>;
 }
+export const Position = ({ place }) => <p className="text-mute text-[15px] tnum">{place.name}: {coord(place)} Mágneses szélesség: {num(Math.abs(S.mlat(place)), 1)}°</p>;

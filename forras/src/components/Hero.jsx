@@ -18,10 +18,10 @@ export function verdict(f, place) {
 }
 export default function Hero({ f, place, offline }) {
   const [big, sub] = verdict(f, place), pct = f.score == null || place.lat < 0 ? null : Math.min(95, Math.round(f.score * 100)); // never claims certainty
-  return <section id="most" className="relative -mt-px min-h-[440px] sm:min-h-[500px] flex flex-col overflow-hidden">
+  return <section id="most" className="relative -mt-px min-h-[400px] sm:min-h-[460px] flex flex-col overflow-hidden">
     <Curtain power={[.12, .4, .72, 1][f.act ?? 0]} />
     <div className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-32 sm:pb-40 flex-1 flex flex-col">
-      <PlaceLine place={place} />
+      <PlaceLine place={place} f={f} />
       <div className="mt-auto pt-10" aria-live="polite">
         <p className="wide glow font-[750] tnum leading-[.85] tracking-tight text-[clamp(6rem,30vw,12rem)]">{pct == null ? '–' : <>{pct}<span className="text-[.5em]">%</span></>}</p>
         <h1 className="mt-4 text-[1.75rem] sm:text-4xl leading-[1.1] font-[650] text-balance max-w-2xl">{big}</h1>

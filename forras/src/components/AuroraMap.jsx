@@ -8,8 +8,11 @@ import { PLACES } from '../services/places.js';
 import { useMinute } from '../lib/useAurora.js';
 import { hm } from '../lib/format.js';
 const land = feature(world, world.objects.land || world.objects.countries), borders = mesh(world, world.objects.countries, (a, b) => a !== b), grid = geoGraticule10();
+// The place sits below the middle, so the aurora zone north of it is in view.
+const home = p => ({ lon: p.lon + 4, lat: Math.max(20, Math.min(78, p.lat + 6)), z: 1 });
 export default function AuroraMap({ place }) {
-  const box = useRef(), cv = useRef(), [w, setW] = useState(0), [view, setView] = useState({ lon: 12, lat: 66, z: 1 }), [on, setOn] = useState({ oval: true, cloud: true }), [data, setData] = useState({});
+  const box = useRef(), cv = useRef(), [w, setW] = useState(0), [view, setView] = useState(() => home(place)), [on, setOn] = useState({ oval: true, cloud: true }), [data, setData] = useState({});
+  useEffect(() => setView(home(place)), [place.lat, place.lon]);
   const h = Math.round(Math.min(560, Math.max(360, w * .62))), R = Math.max(w * .78, h * .95) * view.z;
   useEffect(() => { const ro = new ResizeObserver(([e]) => setW(e.contentRect.width)); ro.observe(box.current); return () => ro.disconnect(); }, []);
   useMinute(() => { loadOval().then(() => setData(d => ({ ...d, oval: oval() }))); loadClouds().then(c => setData(d => ({ ...d, cloud: c }))); }, []);
@@ -38,7 +41,7 @@ export default function AuroraMap({ place }) {
         onPointerDown={e => { drag.current = [e.clientX, e.clientY]; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={e => { if (!drag.current) return; const [x, y] = drag.current; drag.current = [e.clientX, e.clientY]; turn(e.clientX - x, e.clientY - y); }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
         onKeyDown={e => { const k = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; if (k) { e.preventDefault(); turn(...k); } }} />
       {pin && <span className="pin" style={{ left: pin[0], top: pin[1] }} />}{pin && <span className="absolute -translate-x-1/2 mt-3 rounded-md bg-night/85 px-2 text-[14px] font-semibold pointer-events-none" style={{ left: pin[0], top: pin[1] }}>{place.name}</span>}
-      <div className="absolute right-3 top-3 flex flex-col gap-2">{[[Plus, 'Nagyítás', () => zoom(1.4)], [Minus, 'Kicsinyítés', () => zoom(1 / 1.4)], [Crosshair, 'Ugrás a helyemre', () => setView(v => ({ ...v, lon: place.lon, lat: Math.max(20, place.lat) }))]].map(([I, l, f]) => <button key={l} className="pill px-3! bg-night/70!" aria-label={l} onClick={f}><I size={20} /></button>)}</div>
+      <div className="absolute right-3 top-3 flex flex-col gap-2">{[[Plus, 'Nagyítás', () => zoom(1.4)], [Minus, 'Kicsinyítés', () => zoom(1 / 1.4)], [Crosshair, 'Ugrás a helyemre', () => setView(home(place))]].map(([I, l, f]) => <button key={l} className="pill px-3! bg-night/70!" aria-label={l} onClick={f}><I size={20} /></button>)}</div>
     </div>
     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-mute"><span className="flex items-center gap-2">Sarki fény esélye: <i className="h-2.5 w-24 rounded-full" style={{ background: 'linear-gradient(90deg,#00ff9d22,#00ff9d)' }} /> alacsonytól magasig</span><span className="flex items-center gap-2"><i className="size-3 rounded-full bg-[#beCae8]/60" /> Felhőtakaró, Észak-Európa</span>{t && <span>Érvényes: {hm(t, place.tz)}</span>}{data.oval === null && <span>A sarkifény-zóna most nem elérhető.</span>}{data.cloud === null && <span>A felhőtérkép most nem elérhető.</span>}</div>
   </div>;
